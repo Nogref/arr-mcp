@@ -1,0 +1,1403 @@
+{
+ "data": {
+  "__schema": {
+   "queryType": {
+    "name": "Query"
+   },
+   "mutationType": {
+    "name": "Mutation"
+   },
+   "types": [
+    {
+     "name": "DefaultResponse",
+     "kind": "OBJECT",
+     "description": "Generic Mutation Response",
+     "fields": [
+      {
+       "name": "responseResult",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "OBJECT",
+        "name": "ResponseStatus",
+        "ofType": null
+       }
+      }
+     ],
+     "inputFields": null,
+     "enumValues": null
+    },
+    {
+     "name": "ResponseStatus",
+     "kind": "OBJECT",
+     "description": "Mutation Status",
+     "fields": [
+      {
+       "name": "succeeded",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Boolean",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "errorCode",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Int",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "slug",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "message",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      }
+     ],
+     "inputFields": null,
+     "enumValues": null
+    },
+    {
+     "name": "Query",
+     "kind": "OBJECT",
+     "description": "Query (Read)",
+     "fields": [
+      {
+       "name": "pages",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "OBJECT",
+        "name": "PageQuery",
+        "ofType": null
+       }
+      }
+     ],
+     "inputFields": null,
+     "enumValues": null
+    },
+    {
+     "name": "Mutation",
+     "kind": "OBJECT",
+     "description": "Mutations (Create, Update, Delete)",
+     "fields": [
+      {
+       "name": "pages",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "OBJECT",
+        "name": "PageMutation",
+        "ofType": null
+       }
+      }
+     ],
+     "inputFields": null,
+     "enumValues": null
+    },
+    {
+     "name": "PageQuery",
+     "kind": "OBJECT",
+     "description": null,
+     "fields": [
+      {
+       "name": "history",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "offsetPage",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+         }
+        },
+        {
+         "name": "offsetSize",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "PageHistoryResult",
+        "ofType": null
+       }
+      },
+      {
+       "name": "version",
+       "description": null,
+       "args": [
+        {
+         "name": "pageId",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "versionId",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "PageVersion",
+        "ofType": null
+       }
+      },
+      {
+       "name": "search",
+       "description": null,
+       "args": [
+        {
+         "name": "query",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "path",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "locale",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        }
+       ],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "OBJECT",
+         "name": "PageSearchResponse",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "list",
+       "description": null,
+       "args": [
+        {
+         "name": "limit",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+         }
+        },
+        {
+         "name": "orderBy",
+         "type": {
+          "kind": "ENUM",
+          "name": "PageOrderBy",
+          "ofType": null
+         }
+        },
+        {
+         "name": "orderByDirection",
+         "type": {
+          "kind": "ENUM",
+          "name": "PageOrderByDirection",
+          "ofType": null
+         }
+        },
+        {
+         "name": "tags",
+         "type": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "NON_NULL",
+           "name": null,
+           "ofType": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+           }
+          }
+         }
+        },
+        {
+         "name": "locale",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "creatorId",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+         }
+        },
+        {
+         "name": "authorId",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+         }
+        }
+       ],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "OBJECT",
+           "name": "PageListItem",
+           "ofType": null
+          }
+         }
+        }
+       }
+      },
+      {
+       "name": "single",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "Page",
+        "ofType": null
+       }
+      },
+      {
+       "name": "singleByPath",
+       "description": null,
+       "args": [
+        {
+         "name": "path",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "locale",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "Page",
+        "ofType": null
+       }
+      },
+      {
+       "name": "tags",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "OBJECT",
+          "name": "PageTag",
+          "ofType": null
+         }
+        }
+       }
+      },
+      {
+       "name": "searchTags",
+       "description": null,
+       "args": [
+        {
+         "name": "query",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "LIST",
+         "name": null,
+         "ofType": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        }
+       }
+      },
+      {
+       "name": "tree",
+       "description": null,
+       "args": [
+        {
+         "name": "path",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "parent",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Int",
+          "ofType": null
+         }
+        },
+        {
+         "name": "mode",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "ENUM",
+           "name": "PageTreeMode",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "locale",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "includeAncestors",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        }
+       ],
+       "type": {
+        "kind": "LIST",
+        "name": null,
+        "ofType": {
+         "kind": "OBJECT",
+         "name": "PageTreeItem",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "links",
+       "description": null,
+       "args": [
+        {
+         "name": "locale",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "LIST",
+        "name": null,
+        "ofType": {
+         "kind": "OBJECT",
+         "name": "PageLinkItem",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "checkConflicts",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "checkoutDate",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Date",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Boolean",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "conflictLatest",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "OBJECT",
+         "name": "PageConflictLatest",
+         "ofType": null
+        }
+       }
+      }
+     ],
+     "inputFields": null,
+     "enumValues": null
+    },
+    {
+     "name": "PageMutation",
+     "kind": "OBJECT",
+     "description": null,
+     "fields": [
+      {
+       "name": "create",
+       "description": null,
+       "args": [
+        {
+         "name": "content",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "description",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "editor",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "isPublished",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Boolean",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "isPrivate",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Boolean",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "locale",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "path",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "publishEndDate",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Date",
+          "ofType": null
+         }
+        },
+        {
+         "name": "publishStartDate",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Date",
+          "ofType": null
+         }
+        },
+        {
+         "name": "scriptCss",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "scriptJs",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "tags",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "LIST",
+           "name": null,
+           "ofType": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+           }
+          }
+         }
+        },
+        {
+         "name": "title",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "PageResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "update",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "content",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "description",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "editor",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "isPrivate",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        },
+        {
+         "name": "isPublished",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Boolean",
+          "ofType": null
+         }
+        },
+        {
+         "name": "locale",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "path",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "publishEndDate",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Date",
+          "ofType": null
+         }
+        },
+        {
+         "name": "publishStartDate",
+         "type": {
+          "kind": "SCALAR",
+          "name": "Date",
+          "ofType": null
+         }
+        },
+        {
+         "name": "scriptCss",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "scriptJs",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        },
+        {
+         "name": "tags",
+         "type": {
+          "kind": "LIST",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "title",
+         "type": {
+          "kind": "SCALAR",
+          "name": "String",
+          "ofType": null
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "PageResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "convert",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "editor",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "move",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "destinationPath",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "destinationLocale",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "delete",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "deleteTag",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "updateTag",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "tag",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "title",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "flushCache",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "migrateToLocale",
+       "description": null,
+       "args": [
+        {
+         "name": "sourceLocale",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "targetLocale",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "PageMigrationResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "rebuildTree",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "render",
+       "description": null,
+       "args": [
+        {
+         "name": "id",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "restore",
+       "description": null,
+       "args": [
+        {
+         "name": "pageId",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        },
+        {
+         "name": "versionId",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "Int",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      },
+      {
+       "name": "purgeHistory",
+       "description": null,
+       "args": [
+        {
+         "name": "olderThan",
+         "type": {
+          "kind": "NON_NULL",
+          "name": null,
+          "ofType": {
+           "kind": "SCALAR",
+           "name": "String",
+           "ofType": null
+          }
+         }
+        }
+       ],
+       "type": {
+        "kind": "OBJECT",
+        "name": "DefaultResponse",
+        "ofType": null
+       }
+      }
+     ],
+     "inputFields": null,
+     "enumValues": null
+    },
+    {
+     "name": "PageListItem",
+     "kind": "OBJECT",
+     "description": null,
+     "fields": [
+      {
+       "name": "id",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Int",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "path",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "locale",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "title",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "description",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "contentType",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "isPublished",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Boolean",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "isPrivate",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Boolean",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "privateNS",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "SCALAR",
+        "name": "String",
+        "ofType": null
+       }
+      },
+      {
+       "name": "createdAt",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Date",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "updatedAt",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "NON_NULL",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "Date",
+         "ofType": null
+        }
+       }
+      },
+      {
+       "name": "tags",
+       "description": null,
+       "args": [],
+       "type": {
+        "kind": "LIST",
+        "name": null,
+        "ofType": {
+         "kind": "SCALAR",
+         "name": "String",
+         "ofType": null
+        }
+       }
+      }
+     ],
+     "inputFields": null,
+     "enumValues": null
+    },
+    {
+     "name": "PageOrderBy",
+     "kind": "ENUM",
+     "description": null,
+     "fields": null,
+     "inputFields": null,
+     "enumValues": [
+      {
+       "name": "CREATED"
+      },
+      {
+       "name": "ID"
+      },
+      {
+       "name": "PATH"
+      },
+      {
+       "name": "TITLE"
+      },
+      {
+       "name": "UPDATED"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

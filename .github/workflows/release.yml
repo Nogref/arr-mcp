@@ -12,6 +12,9 @@ concurrency:
 
 jobs:
   release-please:
+    # Upstream's release train. A fork publishes with fork-image.yml instead;
+    # the jobs after this one need it, so they skip with it.
+    if: github.repository == 'bardesss/arr-mcp'
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -101,7 +101,14 @@ export const MINIMUM_VERSIONS: Record<ServiceId, string> = {
     grimmory: '3.5.0',
     // 2.11.0 (2026-08-03) added the public /api/v1 and named API keys, the only routes this adapter
     // reads besides /api/health. Neither reports a version, so this floor goes unchecked on a live server.
-    suggestarr: '2.11.0'
+    suggestarr: '2.11.0',
+    // The GraphQL API this adapter speaks on 2.x has been stable through 2.5, and
+    // 3.0 replaced it with the REST API under /_api. Captured live on 2.5.317
+    // and 3.9.0 (2026-12-10).
+    wikijs: '2.5.0',
+    // API tokens, the `filter` query language and GET /api/v1/tasks as one list.
+    // Captured live on 2.6.0 and run on 2.0.0 (2026-12-10).
+    vikunja: '2.0.0'
 };
 
 /** Digits only; a build suffix such as Transmission's "(838877323f)" is dropped. */

@@ -35,7 +35,9 @@ const NAMES: ReadonlyArray<readonly [ServiceId, string]> = [
     ['reclaimerr', 'Reclaimerr'],
     ['maintainerr', 'Maintainerr'],
     ['suggestarr', 'SuggestArr'],
-    ['dispatcharr', 'Dispatcharr']
+    ['dispatcharr', 'Dispatcharr'],
+    ['wikijs', 'Wiki.js'],
+    ['vikunja', 'Vikunja']
 ];
 
 const named = (services: readonly ServiceId[]): string =>

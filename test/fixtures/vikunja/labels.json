@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "title": "urgent",
+    "description": "",
+    "hex_color": "e8445a",
+    "created_by": {
+      "id": 1,
+      "name": "",
+      "username": "user1",
+      "created": "2026-12-10T16:51:02Z",
+      "updated": "2026-12-10T16:51:02Z"
+    },
+    "created": "2026-12-10T16:51:48Z",
+    "updated": "2026-12-10T16:51:48Z"
+  },
+  {
+    "id": 2,
+    "title": "home",
+    "description": "",
+    "hex_color": "",
+    "created_by": {
+      "id": 1,
+      "name": "",
+      "username": "user1",
+      "created": "2026-12-10T16:51:02Z",
+      "updated": "2026-12-10T16:51:02Z"
+    },
+    "created": "2026-12-10T17:02:27Z",
+    "updated": "2026-12-10T17:02:27Z"
+  }
+]

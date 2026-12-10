@@ -82,6 +82,12 @@ export function offerableTypes(config: Config): ServiceId[] {
 /** The services that sign in with a password rather than an API key. */
 const PASSWORD_SERVICES: readonly ServiceId[] = SERVICE_IDS.filter(id => secretFieldOf(id) === 'password');
 
+/** The services with an optional second credential for their administration routes: Wiki.js. */
+const ADMIN_KEY_SERVICES: readonly ServiceId[] = SERVICE_IDS.filter(id => serviceTraits(id).fields.has('admin_api_key'));
+
+const ADMIN_KEY_NOTE =
+    'Optional, Wiki.js 3 only: an API key (Administration → API) for the admin routes a personal access token is refused on, such as users, groups and settings. Only wiki_api and wiki_api_write use it.';
+
 /** The password services that take a username with it: all but Deluge, whose Web UI has a password alone. */
 const USERNAME_SERVICES: readonly ServiceId[] = PASSWORD_SERVICES.filter(id => serviceTraits(id).fields.has('username'));
 
@@ -240,12 +246,36 @@ function serviceFields(instance: ServiceInstance, prefix: string): SafeHtml {
                   note: `This ${keep} is ${describeSource(source, secret)}. Change it there; arr-mcp reads it when it starts.`
               });
 
+    const adminSource = fields.has('admin_api_key') ? secretSource(service, 'admin_api_key') : undefined;
+    const adminSet = adminSource !== undefined || ((service as { admin_api_key?: string }).admin_api_key ?? '') !== '';
+    const adminInput = !fields.has('admin_api_key')
+        ? raw('')
+        : adminSource !== undefined
+          ? field({
+                id: `${prefix}.admin_api_key`,
+                name: 'admin_api_key',
+                label: 'Admin API key',
+                readOnly: true,
+                placeholder: adminSource.kind === 'file' ? 'set from file' : 'set from environment',
+                note: `This key is ${describeSource(adminSource, 'admin_api_key')}. Change it there; arr-mcp reads it when it starts.`
+            })
+          : html`${field({
+                id: `${prefix}.admin_api_key`,
+                name: 'admin_api_key',
+                label: 'Admin API key (optional)',
+                secret: true,
+                placeholder: adminSet ? 'unchanged' : 'not set',
+                note: `${ADMIN_KEY_NOTE} Leave blank to keep it; a new host, port or scheme drops it.`
+            })}
+            ${adminSet ? checkbox(`${prefix}.clear_admin_api_key`, 'clear_admin_api_key', 'Remove the admin API key', false) : raw('')}`;
+
     return html`${secret === 'password'
         ? html`${fields.has('username')
               ? field({ id: `${prefix}.username`, name: 'username', label: required.has('username') ? 'Username' : 'Username (optional)', value: service.username ?? '' })
               : raw('')}
           ${secretInput('Password', 'password')}`
         : secretInput('API key', 'key')}
+    ${adminInput}
     ${fields.has('default_user')
         ? html`${field({
               id: `${prefix}.default_user`,
@@ -667,7 +697,15 @@ function addDialog(
                 label: 'API key',
                 secret: true,
                 only: keyed,
-                note: "From the service's Settings → General page. Shelfmark sets its keys in the environment, and needs none until authentication is on."
+                note: "From the service's Settings → General page. Shelfmark sets its keys in the environment, and needs none until authentication is on. Wiki.js 2 takes a full-access API key, Wiki.js 3 a personal access token with pages:write, and Vikunja an API token from Settings → API Tokens."
+            })}
+            ${field({
+                id: 'add.admin_api_key',
+                name: 'admin_api_key',
+                label: 'Admin API key (optional)',
+                secret: true,
+                only: ADMIN_KEY_SERVICES,
+                note: ADMIN_KEY_NOTE
             })}
             ${offerable.length === keyed.length
                 ? raw('')

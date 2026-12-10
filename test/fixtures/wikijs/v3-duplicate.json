@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "error": "pageDuplicatePath",
+  "statusCode": 409,
+  "message": "A page already exists at this path."
+}

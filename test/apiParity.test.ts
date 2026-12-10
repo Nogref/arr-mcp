@@ -52,7 +52,9 @@ const SERVICE_FIELDS: Record<string, { read: string[]; write: string[] }> = {
     allow_other_users: { read: ['allowOtherUsers'], write: ['allowOtherUsers'] },
     username: { read: ['username'], write: ['username'] },
     password: { read: ['passwordSet'], write: ['password'] },
-    allow_metadata_repair: { read: ['allowMetadataRepair'], write: ['allowMetadataRepair'] }
+    allow_metadata_repair: { read: ['allowMetadataRepair'], write: ['allowMetadataRepair'] },
+    admin_api_key: { read: ['adminApiKeySet'], write: ['adminApiKey'] },
+    admin_api_key_file: { read: ['adminApiKeySet'], write: [] }
 };
 
 type Def = { type: string; shape?: Record<string, unknown>; innerType?: unknown; element?: unknown; in?: unknown; out?: unknown; options?: unknown[] };
@@ -85,7 +87,9 @@ describe('management API parity', () => {
     });
 
     it('reads and writes every service field on /app', async () => {
-        await seedApi({ extra: ["  plex: { url: 'http://plex:32400', api_key: 'plex-token-000', default_user: alice }"] });
+        await seedApi({
+            extra: ["  plex: { url: 'http://plex:32400', api_key: 'plex-token-000', default_user: alice }", "  wikijs: { url: 'http://wiki:3000', api_key: 'wiki-key-000' }"]
+        });
         const apps = (await (await api('/app')).json()) as Record<string, unknown>[];
         const shown = new Set(apps.flatMap(a => Object.keys(a)));
         const writable = Object.keys(AppBody.shape);

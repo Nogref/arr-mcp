@@ -1,0 +1,22 @@
+{
+  "results": [
+    {
+      "id": "9ed1d33a-c09a-40e4-8c79-392cdbe28a91",
+      "path": "homelab/docker",
+      "locale": "en",
+      "title": "Docker setup",
+      "description": "How containers run",
+      "icon": "",
+      "iconColor": "",
+      "tags": [
+        "homelab",
+        "docker"
+      ],
+      "createdAt": "2026-12-10T16:54:45.960Z",
+      "updatedAt": "2026-12-10T16:55:06.608Z",
+      "relevancy": 0,
+      "highlight": null
+    }
+  ],
+  "totalHits": 1
+}

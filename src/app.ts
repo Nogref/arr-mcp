@@ -110,7 +110,9 @@ const ROLES: readonly (readonly [ServiceId, string])[] = [
     ['reclaimerr', 'Reclaimerr cleanup'],
     ['maintainerr', 'Maintainerr cleanup'],
     ['suggestarr', 'SuggestArr automated requests'],
-    ['dispatcharr', 'Dispatcharr live TV']
+    ['dispatcharr', 'Dispatcharr live TV'],
+    ['wikijs', 'Wiki.js documentation'],
+    ['vikunja', 'Vikunja tasks']
 ];
 
 const INSTRUCTIONS = `Reading:

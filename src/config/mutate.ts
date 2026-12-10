@@ -42,6 +42,10 @@ export type InstanceFields = {
     safe_write?: boolean;
     destructive?: boolean;
     allow_metadata_repair?: boolean;
+    /** Wiki.js only. Blank keeps it, like every credential. */
+    admin_api_key?: string;
+    /** Wiki.js only: remove a stored admin API key. */
+    clear_admin_api_key?: boolean;
 };
 
 export class ConfigEditError extends Error {}
@@ -198,6 +202,8 @@ function applyFields(type: ServiceId, base: Entry, fields: InstanceFields): Entr
 
     if (has('allow_metadata_repair') && fields.allow_metadata_repair !== undefined) next.allow_metadata_repair = fields.allow_metadata_repair;
 
+    if (has('admin_api_key')) applyAdminKey(base, next, fields);
+
     if (fields.safe_write !== undefined || fields.destructive !== undefined) {
         next.permissions = {
             safe_write: fields.safe_write ?? false,
@@ -206,6 +212,34 @@ function applyFields(type: ServiceId, base: Entry, fields: InstanceFields): Entr
     }
 
     return next as Entry;
+}
+
+/**
+ * Wiki.js's optional second credential, by the rules the first one keeps: blank
+ * means unchanged, a reference set in config.yaml is changed there, and a
+ * stored key never follows the instance to a new host. Being optional, it is
+ * dropped there rather than asked for again.
+ */
+function applyAdminKey(base: Entry, next: Record<string, unknown>, fields: InstanceFields): void {
+    const source = secretSource(base, 'admin_api_key');
+    const given = fields.admin_api_key ?? '';
+    if (given !== '' && isEnvReference(given)) {
+        throw new ConfigEditError('A ${NAME} reference can only be written in config.yaml. Enter the credential itself here.');
+    }
+    if (source !== undefined && (given !== '' || fields.clear_admin_api_key === true)) {
+        throw new ConfigEditError(`The admin API key is ${describeSource(source, 'admin_api_key')}, so change it there rather than here.`);
+    }
+    if (fields.clear_admin_api_key === true) {
+        delete next['admin_api_key'];
+        return;
+    }
+    if (given !== '') {
+        next['admin_api_key'] = given;
+        return;
+    }
+    const moved =
+        fields.url !== undefined && fields.url !== '' && URL.canParse(fields.url) && new URL(fields.url).origin !== new URL((base as { url: string }).url).origin;
+    if (moved && source === undefined) delete next['admin_api_key'];
 }
 
 export function addInstance(

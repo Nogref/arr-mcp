@@ -80,8 +80,25 @@ export const TOOL_SERVICES: Readonly<Record<string, readonly ServiceId[]>> = {
     update_media: ['radarr', 'sonarr', 'lidarr'],
     delete_media: ['radarr', 'sonarr', 'whisparr', 'lidarr', 'grimmory'],
     get_releases: ['radarr', 'sonarr', 'whisparr', 'lidarr', 'shelfmark'],
-    grab_release: ['radarr', 'sonarr', 'whisparr', 'lidarr', 'shelfmark', 'transmission', 'qbittorrent', 'deluge']
+    grab_release: ['radarr', 'sonarr', 'whisparr', 'lidarr', 'shelfmark', 'transmission', 'qbittorrent', 'deluge'],
+    search_wiki: ['wikijs'],
+    get_wiki_page: ['wikijs'],
+    save_wiki_page: ['wikijs'],
+    delete_wiki_page: ['wikijs'],
+    wiki_api: ['wikijs'],
+    wiki_api_write: ['wikijs'],
+    get_tasks: ['vikunja'],
+    manage_task: ['vikunja'],
+    delete_task: ['vikunja']
 };
+
+/**
+ * Reads that are hidden like a write when their service is not configured,
+ * whatever `tools.hide_unusable` says: the wiki and task tools have nothing to
+ * do with a media stack, so a stack without Wiki.js or Vikunja is not made to
+ * carry them in every session's context.
+ */
+export const SERVICE_BOUND_READS: ReadonlySet<string> = new Set(['search_wiki', 'get_wiki_page', 'wiki_api', 'get_tasks']);
 
 /** The services that hold each kind. A `kind` field lists only the kinds a configured service holds. */
 export const KIND_SERVICES: Readonly<Record<LibraryKind, readonly ServiceId[]>> = {
@@ -102,7 +119,7 @@ const present = (services: readonly string[], opts: SurfaceOptions): boolean =>
 /** Whether a tool is listed to the client: false when none of its services is configured and it is a write or `hide_unusable` is on. */
 export function toolUsable(name: string, opts: SurfaceOptions, write = false): boolean {
     const needs = TOOL_SERVICES[name];
-    return !((write || opts.hideUnusable) && opts.configured.size > 0 && needs !== undefined && !present(needs, opts));
+    return !((write || opts.hideUnusable || SERVICE_BOUND_READS.has(name)) && opts.configured.size > 0 && needs !== undefined && !present(needs, opts));
 }
 
 /**

@@ -57,6 +57,11 @@ write, and says which permission to enable.
 | `blocklist_media` | safe; destructive to remove from Seerr | `safe_write`; `destructive` for a Seerr `remove` |
 | `fix_metadata` | destructive | `destructive`, plus `allow_metadata_repair` on Plex |
 | `fix_profile` | destructive | `destructive` |
+| `save_wiki_page` | safe | `safe_write` |
+| `delete_wiki_page` | destructive | `destructive` |
+| `wiki_api_write` | destructive | `destructive` |
+| `manage_task` | safe | `safe_write` |
+| `delete_task` | destructive | `destructive` |
 
 ### Where the tier boundary falls
 

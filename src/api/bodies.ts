@@ -10,7 +10,9 @@ const readOnly = {
     apiKeySet: z.unknown().optional(),
     apiKeyFrom: z.unknown().optional(),
     passwordSet: z.unknown().optional(),
-    passwordFrom: z.unknown().optional()
+    passwordFrom: z.unknown().optional(),
+    adminApiKeySet: z.unknown().optional(),
+    adminApiKeyFrom: z.unknown().optional()
 };
 
 const fields = {
@@ -23,7 +25,9 @@ const fields = {
     timeoutMs: z.number().int().positive().max(2_147_483_647).optional(),
     safeWrite: z.boolean().optional(),
     destructive: z.boolean().optional(),
-    allowMetadataRepair: z.boolean().optional()
+    allowMetadataRepair: z.boolean().optional(),
+    /** Wiki.js only. `null` removes it. */
+    adminApiKey: z.string().nullable().optional()
 };
 
 export const AppBody = z.strictObject({
@@ -51,6 +55,8 @@ export const TestAppBody = z.strictObject({
     apiKeyFrom: z.unknown().optional(),
     passwordSet: z.unknown().optional(),
     passwordFrom: z.unknown().optional(),
+    adminApiKeySet: z.unknown().optional(),
+    adminApiKeyFrom: z.unknown().optional(),
     type: ServiceIdSchema.optional(),
     name: z.string().min(1).nullable().optional(),
     renameExistingTo: z.string().min(1).optional()
@@ -88,6 +94,7 @@ export function fieldsFromBody(body: AppBodyValue, current: ServiceInstance | un
         ...(body.allowOtherUsers === undefined ? {} : { allow_other_users: body.allowOtherUsers }),
         ...(body.timeoutMs === undefined ? {} : { timeout_ms: body.timeoutMs }),
         ...(body.allowMetadataRepair === undefined ? {} : { allow_metadata_repair: body.allowMetadataRepair }),
+        ...(body.adminApiKey === undefined ? {} : body.adminApiKey === null ? { clear_admin_api_key: true } : { admin_api_key: body.adminApiKey.trim() }),
         // applyFields writes both flags whenever either is present.
         ...(permissionTouched
             ? {

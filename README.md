@@ -6,17 +6,42 @@
 
 ### Talk to your entire media stack. One server, one endpoint, one conversation.
 
-**Radarr · Sonarr · Whisparr · Lidarr · Prowlarr · Bazarr · Jellyfin · Emby · Plex · Seerr · SABnzbd · NZBGet · Transmission · qBittorrent · Deluge · Profilarr · Cleanuparr · Reclaimerr · Maintainerr · Dispatcharr · Shelfmark · Grimmory · SuggestArr**
+**Radarr · Sonarr · Whisparr · Lidarr · Prowlarr · Bazarr · Jellyfin · Emby · Plex · Seerr · SABnzbd · NZBGet · Transmission · qBittorrent · Deluge · Profilarr · Cleanuparr · Reclaimerr · Maintainerr · Dispatcharr · Shelfmark · Grimmory · SuggestArr · Wiki.js · Vikunja**
 
-[![Release](https://img.shields.io/github/v/release/bardesss/arr-mcp?style=flat-square&color=6f42c1)](https://github.com/bardesss/arr-mcp/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/bardesss/arr-mcp/release.yml?branch=main&label=build&style=flat-square)](https://github.com/bardesss/arr-mcp/actions)
-[![Image](https://img.shields.io/badge/ghcr.io-arr--mcp-2496ed?style=flat-square&logo=docker&logoColor=white)](https://github.com/bardesss/arr-mcp/pkgs/container/arr-mcp)
+[![Fork of](https://img.shields.io/badge/fork%20of-bardesss%2Farr--mcp-6f42c1?style=flat-square)](https://github.com/bardesss/arr-mcp)
+[![Build](https://img.shields.io/github/actions/workflow/status/Nogref/arr-mcp/fork-image.yml?branch=main&label=build&style=flat-square)](https://github.com/Nogref/arr-mcp/actions)
+[![Image](https://img.shields.io/badge/ghcr.io-nogref%2Farr--mcp-2496ed?style=flat-square&logo=docker&logoColor=white)](https://github.com/Nogref/arr-mcp/pkgs/container/arr-mcp)
 [![Platforms](https://img.shields.io/badge/platforms-amd64%20%C2%B7%20arm64-555?style=flat-square)](https://github.com/bardesss/arr-mcp/pkgs/container/arr-mcp)
 [![Licence](https://img.shields.io/badge/licence-MIT-green?style=flat-square)](LICENSE)
 
 <img src="screenshots/dashboard-dark.png" alt="The arr-mcp dashboard: tiles for services, health checks, tokens and writes, a Needs attention list, one row per service grouped by role with version, latency, write permission and status, and the MCP endpoint ready to copy" width="880">
 
 </div>
+
+## This fork: Wiki.js and Vikunja
+
+A fork of [bardesss/arr-mcp](https://github.com/bardesss/arr-mcp) that adds two
+services beyond the media stack, with nine tools that are listed only when the
+service is configured, so a media-only setup sees exactly what upstream shows.
+
+| Service | Tools | Credential |
+| --- | --- | --- |
+| **Wiki.js** 2.5+ and 3.x, told apart automatically | `search_wiki`, `get_wiki_page`, `save_wiki_page` (create, edit, move), `delete_wiki_page`, and `wiki_api` / `wiki_api_write` for the rest of its API: uploads, history, users, groups, comments, navigation, settings | 2.x: an API key with full access (Administration → API Access). 3.x: a personal access token (`pages:write`, plus the other write scopes for the whole API) with the API turned on, and optionally an admin API key for the admin routes a token cannot reach |
+| **Vikunja** 2.0+ | `get_tasks`, `manage_task`, `delete_task` | An API token from Settings → API Tokens, with the permissions in [Configuration](docs/configuration.md#vikunja) |
+
+Writes work like every other arr-mcp write: off until `safe_write` (create and
+edit) or `destructive` (delete) is on for that service, and previewed before
+they are confirmed. Setup, and what each version needs, is in
+[Configuration](docs/configuration.md#wikijs).
+
+On a fresh install, use Wiki.js 3 (`ghcr.io/requarks/wiki:3`, with PostgreSQL 17 or later): `requarks/wiki:latest` is still the 2.x image.
+
+**Install.** It is a drop-in replacement for the upstream image: same port, same
+`/config` volume, same `config.yaml`. Point your container at
+`ghcr.io/nogref/arr-mcp:latest` (see [`docker-compose.example.yml`](docker-compose.example.yml)),
+then add Wiki.js and Vikunja on the Configuration page. A config holding
+`wikijs:` or `vikunja:` will not load in the upstream image, so remove those
+blocks before switching back.
 
 ## Everyone else ships one MCP server per service. This is one for the stack.
 
@@ -199,16 +224,16 @@ them off. The cards are read-only for now.
 
 ## What it costs your context
 
-One server in front of twenty-three services is the whole idea, and it would be a
+One server in front of twenty-five services is the whole idea, and it would be a
 poor trade if it arrived as a wall of text. Every tool's name, description and
 schemas sit in your client's context from the moment it connects, so that bill
 is measured and capped rather than left to grow:
 
-- **Forty-four tools, and a forty-fifth fails the build.** Accuracy drops
-  measurably past roughly forty of them, so new capability extends a tool
-  wherever it fits.
-- **A description stays under 1,000 characters**, and 29,000 for all of them
-  together. It says what the tool is for and what makes a call go wrong; the
+- **Forty-four media tools, plus nine for Wiki.js and Vikunja that are listed
+  only when you run them.** Accuracy drops measurably past roughly forty of
+  them, so new capability extends a tool wherever it fits.
+- **A description stays under 1,000 characters**, and 32,500 for all of them
+  together (29,000 upstream; the Wiki.js and Vikunja tools add the rest). It says what the tool is for and what makes a call go wrong; the
   field-by-field reference is a resource, read only when a client asks for it.
 - **Your stack decides what is sent.** A write tool for a service you do not
   run is never listed, nor a kind nothing in your library holds, nor a sentence
@@ -226,7 +251,7 @@ stack and everything that is trimmed.
 
 | | |
 | --- | --- |
-| **[Tools](docs/tools.md)** | All forty-four, what each answers, and the fields whose meaning is not obvious |
+| **[Tools](docs/tools.md)** | All fifty-three, what each answers, and the fields whose meaning is not obvious |
 | **[Writes](docs/writes.md)** | Turning them on, the two tiers, and the preview-and-confirm handshake |
 | **[Configuration](docs/configuration.md)** | `config.yaml`, the ten services that take a list, the media server's `default_user`, running two media servers side by side |
 | **[Config UI](docs/config-ui.md)** | The six pages, and what each does that is not obvious |
@@ -239,7 +264,7 @@ stack and everything that is trimmed.
 
 - At least one supported service, LAN-reachable: Radarr 4.0+, Sonarr 4.0+,
   Whisparr 2.x (V2 only, not Eros), Prowlarr 1.0+, Bazarr 1.4+, Jellyfin 10.9+, Emby 4.9.1.80+, Plex Media Server (no minimum enforced; verified on 1.43),
-  Seerr 1.0+, SABnzbd 3.0+, NZBGet 21.0+, Transmission 3.0+, qBittorrent 4.1+, Deluge 2.0.3+, Profilarr 2.2.0+, Cleanuparr 2.10.0+, Reclaimerr 0.6.0+, Maintainerr 3.33.0+, Dispatcharr 0.33.0+, Shelfmark 1.5.0+, Grimmory 3.5.0+, SuggestArr 2.11.0+
+  Seerr 1.0+, SABnzbd 3.0+, NZBGet 21.0+, Transmission 3.0+, qBittorrent 4.1+, Deluge 2.0.3+, Profilarr 2.2.0+, Cleanuparr 2.10.0+, Reclaimerr 0.6.0+, Maintainerr 3.33.0+, Dispatcharr 0.33.0+, Shelfmark 1.5.0+, Grimmory 3.5.0+, SuggestArr 2.11.0+, Wiki.js 2.5+ or 3.x, Vikunja 2.0+
 - Lidarr 2.1.3+ for reading, monitoring, adding, changing and deleting artists,
   its queue, its wanted list and calendar, release search, `diagnose_media`,
   `trigger_scan`, `fix_metadata` and `get_stack_health`. Artists join to

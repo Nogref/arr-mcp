@@ -1,0 +1,44 @@
+{
+  "data": {
+    "search": {
+      "searchEngines": [
+        {
+          "key": "algolia",
+          "isEnabled": false
+        },
+        {
+          "key": "aws",
+          "isEnabled": false
+        },
+        {
+          "key": "azure",
+          "isEnabled": false
+        },
+        {
+          "key": "db",
+          "isEnabled": true
+        },
+        {
+          "key": "elasticsearch",
+          "isEnabled": false
+        },
+        {
+          "key": "manticore",
+          "isEnabled": false
+        },
+        {
+          "key": "postgres",
+          "isEnabled": false
+        },
+        {
+          "key": "solr",
+          "isEnabled": false
+        },
+        {
+          "key": "sphinx",
+          "isEnabled": false
+        }
+      ]
+    }
+  }
+}

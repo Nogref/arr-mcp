@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "One MCP server for the whole self-hosted media stack: Radarr, Sonarr, Whisparr, Lidarr, Prowlarr, Bazarr, Jellyfin, Emby, Plex, Seerr, SABnzbd, NZBGet, Transmission, qBittorrent, Deluge, Profilarr, Cleanuparr, Reclaimerr, Maintainerr, Dispatcharr, Shelfmark, Grimmory, SuggestArr.",
+  "description": "One MCP server for the whole self-hosted media stack: Radarr, Sonarr, Whisparr, Lidarr, Prowlarr, Bazarr, Jellyfin, Emby, Plex, Seerr, SABnzbd, NZBGet, Transmission, qBittorrent, Deluge, Profilarr, Cleanuparr, Reclaimerr, Maintainerr, Dispatcharr, Shelfmark, Grimmory, SuggestArr, Wiki.js, Vikunja.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/bardesss/arr-mcp.git"
@@ -36,6 +36,7 @@
     "better-sqlite3": "^13.2.0",
     "hono": "^4.13.23",
     "jose": "^6.2.18",
+    "markdown-it": "^15.0.3",
     "pino": "^10.4.0",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
@@ -43,6 +44,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/better-sqlite3": "^9.6.0",
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^24.19.4",
     "eslint": "^10.16.0",
     "playwright": "^1.65.1",

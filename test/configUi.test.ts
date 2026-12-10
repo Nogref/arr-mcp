@@ -4469,3 +4469,31 @@ describe('per-instance health', () => {
         }
     });
 });
+
+describe('the Wiki.js admin API key', () => {
+    const seedWiki = () => seed('  wikijs:\n    url: http://192.0.2.30:3000\n    api_key: pat\n    admin_api_key: admin-secret-value\n');
+    const onDisk = () => readFile(join(dir, 'config.yaml'), 'utf8');
+    const save = async (extra: Record<string, string>) => {
+        const keys = keysFrom(await (await call('/ui/config')).text());
+        return call('/ui/config/save', form({ ...keys, instance: 'wikijs', url: 'http://192.0.2.30:3000', api_key: '', timeout_ms: '10000', ...extra }));
+    };
+
+    it('shows a field for it on Wiki.js, never the key itself', async () => {
+        await seedWiki();
+        await signIn();
+        const page = await everyConfigTab();
+        expect(page).toContain('name="admin_api_key"');
+        expect(page).toContain('Remove the admin API key');
+        expect(page).not.toContain('admin-secret-value');
+    });
+
+    it('keeps it on a blank save and removes it when the box is ticked', async () => {
+        await seedWiki();
+        await signIn();
+        await save({ admin_api_key: '' });
+        expect(await onDisk()).toContain('admin_api_key: admin-secret-value');
+        await save({ admin_api_key: '', clear_admin_api_key: 'on' });
+        expect(await onDisk()).not.toContain('admin_api_key');
+        expect(await onDisk()).toContain('api_key: pat');
+    });
+});

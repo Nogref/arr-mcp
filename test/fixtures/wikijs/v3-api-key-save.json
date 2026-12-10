@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "error": "ForbiddenError",
+  "statusCode": 403,
+  "message": "Saving a page requires a logged in user. API keys act for groups rather than for a user, so they cannot be used for this \u2014 use a personal access token instead."
+}

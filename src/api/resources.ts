@@ -25,6 +25,9 @@ type AppResource = {
     defaultUser?: string | null;
     allowOtherUsers?: boolean;
     allowMetadataRepair?: boolean;
+    /** Wiki.js: whether the optional admin API key is set, never the key. */
+    adminApiKeySet?: boolean;
+    adminApiKeyFrom?: 'file' | 'environment';
 };
 
 type Loose = {
@@ -37,6 +40,7 @@ type Loose = {
     default_user?: string;
     allow_other_users?: boolean;
     allow_metadata_repair?: boolean;
+    admin_api_key?: string;
 };
 
 export function appResource(instance: ServiceInstance): AppResource {
@@ -67,7 +71,16 @@ export function appResource(instance: ServiceInstance): AppResource {
         apiKeySet: source !== undefined || (c.api_key ?? '') !== '',
         ...(from === undefined ? {} : { apiKeyFrom: from }),
         ...(fields.has('default_user') ? { defaultUser: c.default_user ?? null, allowOtherUsers: c.allow_other_users ?? false } : {}),
-        ...(fields.has('allow_metadata_repair') ? { allowMetadataRepair: c.allow_metadata_repair ?? true } : {})
+        ...(fields.has('allow_metadata_repair') ? { allowMetadataRepair: c.allow_metadata_repair ?? true } : {}),
+        ...(fields.has('admin_api_key') ? adminKeyResource(c) : {})
+    };
+}
+
+function adminKeyResource(c: Loose): Pick<AppResource, 'adminApiKeySet' | 'adminApiKeyFrom'> {
+    const source = secretSource(c, 'admin_api_key');
+    return {
+        adminApiKeySet: source !== undefined || (c.admin_api_key ?? '') !== '',
+        ...(source === undefined ? {} : { adminApiKeyFrom: source.kind === 'file' ? 'file' : 'environment' })
     };
 }
 

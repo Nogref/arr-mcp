@@ -8,7 +8,13 @@ const CIRCUIT_THRESHOLD = 5;
 const CIRCUIT_COOLDOWN_MS = 60_000;
 
 /** JSON everywhere but qBittorrent, whose WebUI takes form fields. */
-type RequestBody = { readonly json: unknown } | { readonly form: Record<string, string> };
+type RequestBody =
+    | { readonly json: unknown }
+    | { readonly form: Record<string, string> }
+    /** A file as itself: Wiki.js 3's asset upload takes the bytes with their own type. */
+    | { readonly bytes: Uint8Array; readonly contentType: string }
+    /** fetch writes the boundary into the content type itself, so none is set here. */
+    | { readonly multipart: FormData };
 
 /** `text` for qBittorrent's `/api/v2/app/version`, which answers `v5.0.4`;
  *  a bare string that is not valid JSON. */
@@ -60,6 +66,31 @@ async function withValidationMessages(error: ServiceError, response: Response): 
 }
 
 /** A refusal from a service that is up: any 4xx but a timeout (408) or a throttle (429). */
+/**
+ * The service's own words for a refusal, for a service whose error bodies say
+ * what went wrong ("A page already exists at this path", "this token does not
+ * have the pages:write scope"). Opt-in per adapter: a body is read only where
+ * the adapter says what to take from it, and what it takes is fenced.
+ */
+async function withServiceMessage(
+    error: ServiceError,
+    response: Response,
+    pick: (body: unknown) => string | undefined
+): Promise<ServiceError> {
+    try {
+        const message = pick(JSON.parse(await response.text()));
+        if (message === undefined || message === '') return error;
+        return new ServiceError(
+            error.kind,
+            error.service,
+            `${error.detail}: ${fenceText(message.slice(0, 2000), { service: error.service, field: 'message' })}`,
+            { ...(error.remedy === undefined ? {} : { remedy: error.remedy }), ...(error.status === undefined ? {} : { status: error.status }) }
+        );
+    } catch {
+        return error;
+    }
+}
+
 const answered = (err: ServiceError): boolean =>
     err.kind === 'NotFound' ||
     err.kind === 'AuthFailed' ||
@@ -81,10 +112,12 @@ const followable = (from: URL, to: URL): boolean =>
         to.hostname === from.hostname &&
         (to.port === '' || to.port === from.port));
 
-const encodeBody = (body: RequestBody): { contentType: string; payload: string } =>
-    'form' in body
-        ? { contentType: 'application/x-www-form-urlencoded', payload: new URLSearchParams(body.form).toString() }
-        : { contentType: 'application/json', payload: JSON.stringify(body.json) };
+const encodeBody = (body: RequestBody): { contentType?: string; payload: string | Uint8Array | FormData } => {
+    if ('form' in body) return { contentType: 'application/x-www-form-urlencoded', payload: new URLSearchParams(body.form).toString() };
+    if ('bytes' in body) return { contentType: body.contentType, payload: body.bytes };
+    if ('multipart' in body) return { payload: body.multipart };
+    return { contentType: 'application/json', payload: JSON.stringify(body.json) };
+};
 
 /**
  * The one implementation of the resilience policy. Every adapter sharing it is
@@ -99,6 +132,7 @@ export class ServiceHttp {
     readonly #auth: AuthStrategy;
     readonly #fetch: typeof fetch;
     readonly #closeConnection: boolean;
+    readonly #errorMessage: ((body: unknown) => string | undefined) | undefined;
 
     /**
      * The API version segment this service's resources live under, `/api/v3`
@@ -133,7 +167,7 @@ export class ServiceHttp {
         config: BaseServiceConfig,
         auth: AuthStrategy,
         fetchImpl: typeof fetch = fetch,
-        opts: { apiRoot?: string; closeConnection?: boolean } = {}
+        opts: { apiRoot?: string; closeConnection?: boolean; errorMessage?: (body: unknown) => string | undefined } = {}
     ) {
         this.#id = id;
         this.#baseUrl = config.url;
@@ -143,6 +177,7 @@ export class ServiceHttp {
         this.#fetch = fetchImpl;
         this.apiRoot = opts.apiRoot ?? '/api/v3';
         this.#closeConnection = opts.closeConnection === true;
+        this.#errorMessage = opts.errorMessage;
     }
 
     /**
@@ -283,6 +318,24 @@ export class ServiceHttp {
         await this.#request<unknown>('PATCH', path, undefined, false, 'none');
     }
 
+    /**
+     * Any method, any body, the answer as text: for a tool that passes a
+     * service's own API through (Wiki.js's). A GET is retried on a timeout
+     * like every read; nothing else is.
+     */
+    async send(
+        method: string,
+        path: string,
+        body?: { json: unknown } | { bytes: Uint8Array; contentType: string } | { multipart: FormData }
+    ): Promise<string> {
+        return this.#request<string>(method, path, body, method === 'GET', 'text');
+    }
+
+    /** A PATCH that carries a JSON body and answers with one: Wiki.js 3's partial page update. Never auto-retried. */
+    async patchJson<T>(path: string, body: unknown): Promise<T> {
+        return this.#request<T>('PATCH', path, { json: body }, false, 'json');
+    }
+
     /** Sonarr's bulk episode-file delete is a DELETE *with* a body, which
      *  `delete` cannot express. Same no-retry, same discarded body. */
     async deleteWithBody(path: string, body: unknown): Promise<void> {
@@ -370,7 +423,7 @@ export class ServiceHttp {
         const url = new URL(this.#basePath + path, this.#baseUrl);
         const headers = new Headers({ Accept: read === 'text' ? '*/*' : 'application/json' });
         const encoded = body === undefined ? undefined : encodeBody(body);
-        if (encoded !== undefined) headers.set('content-type', encoded.contentType);
+        if (encoded?.contentType !== undefined) headers.set('content-type', encoded.contentType);
         if (this.#closeConnection) headers.set('Connection', 'close');
         for (const [name, value] of Object.entries(extraHeaders ?? {})) headers.set(name, value);
 
@@ -450,7 +503,12 @@ export class ServiceHttp {
 
         const httpError = classifyHttpStatus(response.status, this.#id, safeUrl(target), this.#auth.remedy);
         if (httpError) {
-            const refined = httpError.status === 400 ? await withValidationMessages(httpError, response) : httpError;
+            const refined =
+                this.#errorMessage !== undefined
+                    ? await withServiceMessage(httpError, response, this.#errorMessage)
+                    : httpError.status === 400
+                      ? await withValidationMessages(httpError, response)
+                      : httpError;
             await discard(response);
             throw refined;
         }

@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "comment": "<p>Cert expires soon</p>",
+    "author": {
+      "id": 1,
+      "name": "",
+      "username": "user1",
+      "created": "2026-12-10T16:51:02Z",
+      "updated": "2026-12-10T16:51:02Z"
+    },
+    "reactions": null,
+    "created": "2026-12-10T16:51:48Z",
+    "updated": "2026-12-10T16:51:48Z"
+  }
+]

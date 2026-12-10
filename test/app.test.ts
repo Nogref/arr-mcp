@@ -392,17 +392,21 @@ describe('the advertised tool surface', () => {
         'delete_indexer',
         'delete_media',
         'delete_request',
+        'delete_task',
+        'delete_wiki_page',
         'fix_metadata',
         'fix_profile',
         'grab_release',
         'import_download',
         'manage_indexer',
+        'manage_task',
         'pause_downloads',
         'remove_blocklist_item',
         'remove_queue_item',
         'request_media',
         'respond_to_request',
         'retry_download',
+        'save_wiki_page',
         'set_monitoring',
         'set_watched',
         'sync_database',
@@ -410,7 +414,8 @@ describe('the advertised tool surface', () => {
         'trigger_search',
         'trigger_subtitle_search',
         'update_book',
-        'update_media'
+        'update_media',
+        'wiki_api_write'
     ];
 
     /**
@@ -432,10 +437,13 @@ describe('the advertised tool surface', () => {
         'delete_indexer',
         'delete_media',
         'delete_request',
+        'delete_task',
+        'delete_wiki_page',
         'fix_metadata',
         'fix_profile',
         'remove_queue_item',
-        'update_media'
+        'update_media',
+        'wiki_api_write'
     ];
 
     /**
@@ -459,25 +467,48 @@ describe('the advertised tool surface', () => {
 
     it('lists a write tool only where one of its services is configured', async () => {
         const listed = (await listToolsOf(withServices({ radarr: { url: 'http://192.0.2.10:7878', api_key: 'k' } }))).map(t => t.name);
+        // The wiki and task tools go with them, reads included: see SERVICE_BOUND_READS.
         const left = [
             'delete_episode_files',
             'delete_indexer',
             'delete_request',
+            'delete_task',
+            'delete_wiki_page',
             'fix_metadata',
+            'get_tasks',
+            'get_wiki_page',
             'manage_indexer',
+            'manage_task',
             'pause_downloads',
             'request_media',
             'respond_to_request',
             'retry_download',
+            'save_wiki_page',
+            'search_wiki',
             'set_monitoring',
             'set_watched',
             'sync_database',
             'trigger_subtitle_search',
-            'update_book'
+            'update_book',
+            'wiki_api',
+            'wiki_api_write'
         ];
         expect(TOOL_NAMES.filter(n => !listed.includes(n)).sort()).toEqual(left);
         expect(listed).toContain('get_subtitles');
-        expect(listed).toHaveLength(TOOL_NAMES.length - 14);
+        expect(listed).toHaveLength(TOOL_NAMES.length - 23);
+    });
+
+    it('lists the wiki and task tools only with their own service, hide_unusable or not', async () => {
+        const WIKI = ['search_wiki', 'get_wiki_page', 'save_wiki_page', 'delete_wiki_page', 'wiki_api', 'wiki_api_write'];
+        const TASKS = ['get_tasks', 'manage_task', 'delete_task'];
+        const svc = (port: number) => ({ url: `http://192.0.2.10:${port}`, api_key: 'k' });
+        const names = async (services: Record<string, unknown>) => (await listToolsOf(withServices(services))).map(t => t.name);
+        const media = await names({ radarr: svc(7878) });
+        expect(media.filter(n => [...WIKI, ...TASKS].includes(n))).toEqual([]);
+        const wiki = await names({ radarr: svc(7878), wikijs: svc(3000) });
+        expect(wiki.filter(n => [...WIKI, ...TASKS].includes(n)).sort()).toEqual([...WIKI].sort());
+        const tasks = await names({ vikunja: svc(3456) });
+        expect(tasks.filter(n => [...WIKI, ...TASKS].includes(n)).sort()).toEqual([...TASKS].sort());
     });
 
     it('advertises no book field on update_media without grimmory', async () => {
@@ -507,7 +538,9 @@ describe('the advertised tool surface', () => {
      * is a decision, not a fix for a failing test.
      */
     const DESCRIPTION_CAP = 1000;
-    const DESCRIPTIONS_TOTAL_CAP = 29_000;
+    // 29,000 upstream. This fork's nine Wiki.js and Vikunja tools add 3,424 characters, and are
+    // listed only on a stack that runs those services, so a media stack still pays the old figure.
+    const DESCRIPTIONS_TOTAL_CAP = 32_500;
 
     it(`keeps every tool description under ${DESCRIPTION_CAP} characters`, async () => {
         const long = (await listTools())
@@ -527,7 +560,8 @@ describe('the advertised tool surface', () => {
      * the write output schema and the shared parameter text were cut); raising
      * it is a decision, as above.
      */
-    const SURFACE_BYTES_CAP = 116_000;
+    // 116,000 upstream; the nine Wiki.js and Vikunja tools add about 20,000 bytes, on a stack that runs them.
+    const SURFACE_BYTES_CAP = 135_000;
 
     it(`keeps the whole tool list under ${SURFACE_BYTES_CAP} bytes`, async () => {
         expect(Buffer.byteLength(JSON.stringify(await listTools()))).toBeLessThanOrEqual(SURFACE_BYTES_CAP);
@@ -668,7 +702,9 @@ describe('what the server says about itself at initialize', () => {
         bazarr: 'Bazarr', jellyfin: 'Jellyfin', emby: 'Emby', seerr: 'Seerr', sabnzbd: 'SABnzbd', nzbget: 'NZBGet',
         transmission: 'Transmission', qbittorrent: 'qBittorrent', deluge: 'Deluge', plex: 'Plex', profilarr: 'Profilarr',
         cleanuparr: 'Cleanuparr', reclaimerr: 'Reclaimerr', maintainerr: 'Maintainerr', dispatcharr: 'Dispatcharr', shelfmark: 'Shelfmark', grimmory: 'Grimmory',
-        suggestarr: 'SuggestArr'
+        suggestarr: 'SuggestArr',
+        wikijs: 'Wiki.js',
+        vikunja: 'Vikunja'
     };
 
     it('names every service arr-mcp has an adapter for', async () => {
@@ -1442,7 +1478,9 @@ describe('prompts and resources, beside the tools rather than instead of them', 
         const { result } = (await rpcPayload(res)) as { result: { tools: unknown[] } };
         expect(result.tools).toHaveLength(TOOL_NAMES.length);
         // 44 since 2.0.0 dropped the deprecated aliases. fix_profile is the 44th: the profile checks could only ever say what to change.
-        expect(TOOL_NAMES.length).toBeLessThanOrEqual(44);
+        // This fork adds nine for Wiki.js and Vikunja, each listed only where its service is configured,
+        // so a stack runs at most 44 media tools plus the ones for the services it has.
+        expect(TOOL_NAMES.length).toBeLessThanOrEqual(53);
     });
 });
 

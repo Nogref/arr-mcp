@@ -62,6 +62,9 @@ import { registerTriggerScan } from './triggerScan.ts';
 import { registerTriggerSubtitleSearch } from './triggerSubtitleSearch.ts';
 import { registerTriggerSearch } from './triggerSearch.ts';
 import { registerUpdateMedia } from './updateMedia.ts';
+import { registerDeleteTask, registerGetTasks, registerManageTask } from './tasks.ts';
+import { registerDeleteWikiPage, registerGetWikiPage, registerSaveWikiPage, registerSearchWiki } from './wiki.ts';
+import { registerWikiApi, registerWikiApiWrite } from './wikiApi.ts';
 import type { WriteContext } from './write.ts';
 import { toolUsable, type SurfaceOptions } from '../mcp/toolSurface.ts';
 
@@ -208,6 +211,10 @@ export function registerAllTools(server: McpServer, context: ToolContext): void 
     registerGetProfileIssues(server, adapters, instances);
     registerSearchMedia(server, adapters, dataset, context.mediaCards);
     registerDiscoverMedia(server, seerr, dataset, { library, mediaServers: context.mediaServers, plays: context.plays });
+    registerSearchWiki(server, adapters);
+    registerGetWikiPage(server, adapters);
+    registerWikiApi(server, adapters);
+    registerGetTasks(server, adapters);
 
     // A stack with no write permission still *has* trigger_search: it refuses,
     // naming the key to set. Only a write with no service configured at all
@@ -244,6 +251,11 @@ export function registerAllTools(server: McpServer, context: ToolContext): void 
     registerDeleteIndexer(server, write, adapters);
     registerBlocklistMedia(server, write, adapters);
     registerFixProfile(server, write, adapters, instances);
+    registerSaveWikiPage(server, write, adapters);
+    registerDeleteWikiPage(server, write, adapters);
+    registerWikiApiWrite(server, write, adapters);
+    registerManageTask(server, write, adapters);
+    registerDeleteTask(server, write, adapters);
 }
 
 /** The tools that write (`readOnlyHint: false`). `shapeToolSurface` hides these when none of their services is configured. */
@@ -254,17 +266,21 @@ export const WRITE_TOOLS: ReadonlySet<string> = new Set([
     'delete_indexer',
     'delete_media',
     'delete_request',
+    'delete_task',
+    'delete_wiki_page',
     'fix_metadata',
     'fix_profile',
     'grab_release',
     'import_download',
     'manage_indexer',
+    'manage_task',
     'pause_downloads',
     'remove_blocklist_item',
     'remove_queue_item',
     'request_media',
     'respond_to_request',
     'retry_download',
+    'save_wiki_page',
     'set_monitoring',
     'set_watched',
     'sync_database',
@@ -272,7 +288,8 @@ export const WRITE_TOOLS: ReadonlySet<string> = new Set([
     'trigger_search',
     'trigger_subtitle_search',
     'update_book',
-    'update_media'
+    'update_media',
+    'wiki_api_write'
 ]);
 
 /** Whether `tools/list` lists `name` on this surface, with its write flag looked up rather than passed by hand. */
@@ -329,5 +346,14 @@ export const TOOL_NAMES = [
     'import_download',
     'delete_indexer',
     'blocklist_media',
-    'fix_profile'
+    'fix_profile',
+    'search_wiki',
+    'get_wiki_page',
+    'save_wiki_page',
+    'delete_wiki_page',
+    'wiki_api',
+    'wiki_api_write',
+    'get_tasks',
+    'manage_task',
+    'delete_task'
 ] as const;

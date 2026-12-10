@@ -1,0 +1,45 @@
+{
+  "errors": [
+    {
+      "message": "You must be authenticated to access this resource.",
+      "locations": [
+        {
+          "line": 1,
+          "column": 11
+        }
+      ],
+      "path": [
+        "users",
+        "profile"
+      ],
+      "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "exception": {
+          "stack": "AuthRequired 1019: You must be authenticated to access this resource.\n    at profile (/wiki/server/graph/resolvers/user.js:61:15)\n    at field.resolve (/wiki/server/graph/directives/auth.js:39:26)\n    at field.resolve (/wiki/node_modules/apollo-server-core/dist/utils/schemaInstrumentation.js:52:26)\n    at resolveFieldValueOrError (/wiki/node_modules/graphql/execution/execute.js:502:18)\n    at resolveField (/wiki/node_modules/graphql/execution/execute.js:460:16)\n    at executeFields (/wiki/node_modules/graphql/execution/execute.js:297:18)\n    at collectAndExecuteSubfields (/wiki/node_modules/graphql/execution/execute.js:748:10)\n    at completeObjectValue (/wiki/node_modules/graphql/execution/execute.js:738:10)\n    at completeValue (/wiki/node_modules/graphql/execution/execute.js:626:12)\n    at /wiki/node_modules/graphql/execution/execute.js:527:16\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Promise.all (index 0)",
+          "code": 1019,
+          "message": "You must be authenticated to access this resource.",
+          "stacktrace": [
+            "AuthRequired 1019: You must be authenticated to access this resource.",
+            "    at profile (/wiki/server/graph/resolvers/user.js:61:15)",
+            "    at field.resolve (/wiki/server/graph/directives/auth.js:39:26)",
+            "    at field.resolve (/wiki/node_modules/apollo-server-core/dist/utils/schemaInstrumentation.js:52:26)",
+            "    at resolveFieldValueOrError (/wiki/node_modules/graphql/execution/execute.js:502:18)",
+            "    at resolveField (/wiki/node_modules/graphql/execution/execute.js:460:16)",
+            "    at executeFields (/wiki/node_modules/graphql/execution/execute.js:297:18)",
+            "    at collectAndExecuteSubfields (/wiki/node_modules/graphql/execution/execute.js:748:10)",
+            "    at completeObjectValue (/wiki/node_modules/graphql/execution/execute.js:738:10)",
+            "    at completeValue (/wiki/node_modules/graphql/execution/execute.js:626:12)",
+            "    at /wiki/node_modules/graphql/execution/execute.js:527:16",
+            "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+            "    at async Promise.all (index 0)"
+          ]
+        }
+      }
+    }
+  ],
+  "data": {
+    "users": {
+      "profile": null
+    }
+  }
+}
