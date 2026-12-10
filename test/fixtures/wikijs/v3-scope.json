@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "error": "ForbiddenError",
+  "statusCode": 403,
+  "message": "This personal access token does not have the pages:write scope."
+}

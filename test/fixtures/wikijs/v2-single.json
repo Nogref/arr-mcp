@@ -1,0 +1,33 @@
+{
+  "data": {
+    "pages": {
+      "single": {
+        "id": 2,
+        "path": "homelab/docker",
+        "locale": "en",
+        "title": "Docker setup",
+        "description": "How containers are run",
+        "content": "# Docker\n\nWe run **Jellyfin** and Radarr in docker compose.\n\n```\nversion: 3\n```",
+        "contentType": "markdown",
+        "editor": "markdown",
+        "isPublished": true,
+        "isPrivate": false,
+        "tags": [
+          {
+            "tag": "homelab"
+          },
+          {
+            "tag": "docker"
+          }
+        ],
+        "createdAt": "2026-12-10T16:52:28.868Z",
+        "updatedAt": "2026-12-10T16:52:30.276Z",
+        "authorName": "Administrator",
+        "scriptCss": "",
+        "scriptJs": "",
+        "publishStartDate": "",
+        "publishEndDate": ""
+      }
+    }
+  }
+}

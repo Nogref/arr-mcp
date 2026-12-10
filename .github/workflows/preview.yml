@@ -36,6 +36,8 @@ concurrency:
 
 jobs:
   image:
+    # Pushes to upstream's registry path.
+    if: github.repository == 'bardesss/arr-mcp'
     runs-on: ubuntu-latest
     steps:
       # Rejected before the checkout, so a bad name costs nothing. Lowercase

@@ -1658,6 +1658,25 @@ const ENDPOINTS: Record<ServiceId, Endpoint[]> = {
         { name: 'requests-stats', path: '/api/v1/requests/stats' },
         { name: 'suggestions', path: '/api/v1/suggestions?status=all&per_page=50', anonymise: anonymiseSuggestarr },
         { name: 'installation-stats', path: '/api/v1/installation/stats' }
+    ],
+    // Wiki.js 3's REST API; the 2.x fixtures are GraphQL answers, POSTed, and captured by hand.
+    // Run against a 3.x with a personal access token that has the pages:read scope.
+    wikijs: [
+        { name: 'v3-site', path: '/_api/sites/localhost' },
+        {
+            name: 'v3-search',
+            path: captured => {
+                const id = (captured.get('v3-site') as { id?: unknown } | undefined)?.id;
+                return typeof id === 'string' ? `/_api/sites/${id}/pages/search?limit=25` : undefined;
+            }
+        }
+    ],
+    // The v1 API every 2.x answers, with an API token from Settings → API Tokens.
+    vikunja: [
+        { name: 'info', path: '/api/v1/info' },
+        { name: 'projects', path: '/api/v1/projects?is_archived=true&per_page=50&page=1' },
+        { name: 'labels', path: '/api/v1/labels?per_page=50&page=1' },
+        { name: 'tasks', path: '/api/v1/tasks?sort_by=id&order_by=asc&per_page=50&page=1' }
     ]
 };
 

@@ -60,6 +60,31 @@ async function withValidationMessages(error: ServiceError, response: Response): 
 }
 
 /** A refusal from a service that is up: any 4xx but a timeout (408) or a throttle (429). */
+/**
+ * The service's own words for a refusal, for a service whose error bodies say
+ * what went wrong ("A page already exists at this path", "this token does not
+ * have the pages:write scope"). Opt-in per adapter: a body is read only where
+ * the adapter says what to take from it, and what it takes is fenced.
+ */
+async function withServiceMessage(
+    error: ServiceError,
+    response: Response,
+    pick: (body: unknown) => string | undefined
+): Promise<ServiceError> {
+    try {
+        const message = pick(JSON.parse(await response.text()));
+        if (message === undefined || message === '') return error;
+        return new ServiceError(
+            error.kind,
+            error.service,
+            `${error.detail}: ${fenceText(message.slice(0, 2000), { service: error.service, field: 'message' })}`,
+            { ...(error.remedy === undefined ? {} : { remedy: error.remedy }), ...(error.status === undefined ? {} : { status: error.status }) }
+        );
+    } catch {
+        return error;
+    }
+}
+
 const answered = (err: ServiceError): boolean =>
     err.kind === 'NotFound' ||
     err.kind === 'AuthFailed' ||
@@ -99,6 +124,7 @@ export class ServiceHttp {
     readonly #auth: AuthStrategy;
     readonly #fetch: typeof fetch;
     readonly #closeConnection: boolean;
+    readonly #errorMessage: ((body: unknown) => string | undefined) | undefined;
 
     /**
      * The API version segment this service's resources live under, `/api/v3`
@@ -133,7 +159,7 @@ export class ServiceHttp {
         config: BaseServiceConfig,
         auth: AuthStrategy,
         fetchImpl: typeof fetch = fetch,
-        opts: { apiRoot?: string; closeConnection?: boolean } = {}
+        opts: { apiRoot?: string; closeConnection?: boolean; errorMessage?: (body: unknown) => string | undefined } = {}
     ) {
         this.#id = id;
         this.#baseUrl = config.url;
@@ -143,6 +169,7 @@ export class ServiceHttp {
         this.#fetch = fetchImpl;
         this.apiRoot = opts.apiRoot ?? '/api/v3';
         this.#closeConnection = opts.closeConnection === true;
+        this.#errorMessage = opts.errorMessage;
     }
 
     /**
@@ -281,6 +308,11 @@ export class ServiceHttp {
      *  answered with an empty 204. Like every write, never auto-retried. */
     async patch(path: string): Promise<void> {
         await this.#request<unknown>('PATCH', path, undefined, false, 'none');
+    }
+
+    /** A PATCH that carries a JSON body and answers with one: Wiki.js 3's partial page update. Never auto-retried. */
+    async patchJson<T>(path: string, body: unknown): Promise<T> {
+        return this.#request<T>('PATCH', path, { json: body }, false, 'json');
     }
 
     /** Sonarr's bulk episode-file delete is a DELETE *with* a body, which
@@ -450,7 +482,12 @@ export class ServiceHttp {
 
         const httpError = classifyHttpStatus(response.status, this.#id, safeUrl(target), this.#auth.remedy);
         if (httpError) {
-            const refined = httpError.status === 400 ? await withValidationMessages(httpError, response) : httpError;
+            const refined =
+                this.#errorMessage !== undefined
+                    ? await withServiceMessage(httpError, response, this.#errorMessage)
+                    : httpError.status === 400
+                      ? await withValidationMessages(httpError, response)
+                      : httpError;
             await discard(response);
             throw refined;
         }

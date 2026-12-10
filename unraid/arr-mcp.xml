@@ -1,24 +1,24 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>arr-mcp</Name>
-  <Repository>ghcr.io/bardesss/arr-mcp:latest</Repository>
-  <Registry>https://github.com/bardesss/arr-mcp/pkgs/container/arr-mcp</Registry>
+  <Repository>ghcr.io/nogref/arr-mcp:latest</Repository>
+  <Registry>https://github.com/Nogref/arr-mcp/pkgs/container/arr-mcp</Registry>
   <Network>bridge</Network>
   <MyIP/>
   <Shell>bash</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/bardesss/arr-mcp/issues</Support>
-  <Project>https://github.com/bardesss/arr-mcp</Project>
+  <Support>https://github.com/Nogref/arr-mcp/issues</Support>
+  <Project>https://github.com/Nogref/arr-mcp</Project>
   <Overview>
     One MCP server for the whole *arr stack, so an AI assistant can answer the questions that live between services rather than inside one.[br][br]
-    Speaks to Radarr, Sonarr, Whisparr, Lidarr, Prowlarr, Bazarr, Jellyfin, Emby, Plex, Seerr, SABnzbd, NZBGet, Transmission, qBittorrent, Deluge, Profilarr, Cleanuparr, Reclaimerr, Maintainerr, Dispatcharr, Shelfmark, Grimmory and SuggestArr, correlates them on shared external ids, and answers things no single service can: "why isn't the film I requested on Tuesday showing up in Jellyfin?" walks the whole chain: requested, managed, indexed, downloaded, imported, scanned.[br][br]
+    Speaks to Radarr, Sonarr, Whisparr, Lidarr, Prowlarr, Bazarr, Jellyfin, Emby, Plex, Seerr, SABnzbd, NZBGet, Transmission, qBittorrent, Deluge, Profilarr, Cleanuparr, Reclaimerr, Maintainerr, Dispatcharr, Shelfmark, Grimmory, SuggestArr, Wiki.js and Vikunja, correlates them on shared external ids, and answers things no single service can: "why isn't the film I requested on Tuesday showing up in Jellyfin?" walks the whole chain: requested, managed, indexed, downloaded, imported, scanned.[br][br]
     Configuration is a web page, not a YAML file: add your services from the UI, and it diagnoses each connection instead of printing pass/fail. Several Radarrs or Sonarrs are supported. Writes are off until you turn them on.[br][br]
     [b]Claim it before you expose the port.[/b] The first person to load the setup page chooses the username and password and owns the instance, so open the WebUI and claim it as soon as it starts.
   </Overview>
   <Category>Tools:Utilities Productivity:</Category>
   <WebUI>http://[IP]:[PORT:6060]</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/bardesss/arr-mcp/main/unraid/arr-mcp.xml</TemplateURL>
-  <Icon>https://raw.githubusercontent.com/bardesss/arr-mcp/main/assets/logo.png</Icon>
+  <TemplateURL>https://raw.githubusercontent.com/Nogref/arr-mcp/main/unraid/arr-mcp.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/Nogref/arr-mcp/main/assets/logo.png</Icon>
   <Changes>
     Template tracks the `latest` tag. Release notes: https://github.com/bardesss/arr-mcp/releases
   </Changes>

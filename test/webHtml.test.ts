@@ -321,9 +321,9 @@ describe('the footer', () => {
         // Both carry noreferrer: a plain-http LAN page linking out would
         // otherwise hand github.com the hostname and port this instance
         // answers on.
-        expect(page).toContain('href="https://github.com/bardesss/arr-mcp" target="_blank" rel="noreferrer"');
+        expect(page).toContain('href="https://github.com/Nogref/arr-mcp" target="_blank" rel="noreferrer"');
         expect(page).toContain(
-            'href="https://github.com/bardesss/arr-mcp/issues/new/choose" target="_blank" rel="noreferrer"'
+            'href="https://github.com/Nogref/arr-mcp/issues/new/choose" target="_blank" rel="noreferrer"'
         );
     });
 });

@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "error": "UnauthorizedError",
+  "statusCode": 401,
+  "message": "Token signature is invalid."
+}

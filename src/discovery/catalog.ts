@@ -238,6 +238,33 @@ export const CATALOG: readonly CatalogEntry[] = [
         identify: r => (asObject(jsonObject(r)?.data)?.service === 'SuggestArr' ? matched() : undefined)
     },
     {
+        type: 'wikijs',
+        port: 3000,
+        containerNames: ['wikijs', 'wiki', 'wiki-js'],
+        // One keyless path that names both versions: 3.x answers it with its site, as JSON;
+        // 2.x has no such route and answers with its own not-found page, which carries its
+        // `siteConfig` global. Neither reports a version here.
+        path: '/_api/sites/localhost',
+        identify: r => {
+            const site = jsonObject(r);
+            if (site !== undefined && nonEmptyString(site['id']) && 'hostname' in site && asObject(site['maintenance']) !== undefined) return matched();
+            return /siteConfig = \{[^<]*"tocPosition"/.test(r.body) ? matched() : undefined;
+        },
+        note: 'Wiki.js 2 and 3 share the port; the adapter tells them apart when it connects.'
+    },
+    {
+        type: 'vikunja',
+        port: 3456,
+        containerNames: ['vikunja'],
+        // Needs no token, and names a version beside fields only Vikunja's /info carries.
+        path: '/api/v1/info',
+        identify: r => {
+            const info = jsonObject(r);
+            if (info === undefined || !nonEmptyString(info['version']) || !('frontend_url' in info) || !Array.isArray(info['available_migrators'])) return undefined;
+            return matched(info['version'].replace(/^v/i, ''));
+        }
+    },
+    {
         type: 'dispatcharr',
         port: 9191,
         containerNames: ['dispatcharr'],

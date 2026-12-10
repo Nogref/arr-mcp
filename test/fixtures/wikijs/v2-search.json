@@ -1,0 +1,18 @@
+{
+  "data": {
+    "pages": {
+      "search": {
+        "results": [
+          {
+            "id": "2",
+            "title": "Docker setup",
+            "description": "How containers are run",
+            "path": "homelab/docker",
+            "locale": "en"
+          }
+        ],
+        "totalHits": 1
+      }
+    }
+  }
+}

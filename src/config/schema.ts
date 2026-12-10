@@ -25,7 +25,9 @@ export const ServiceIdSchema = z.enum([
     'dispatcharr',
     'shelfmark',
     'grimmory',
-    'suggestarr'
+    'suggestarr',
+    'wikijs',
+    'vikunja'
 ]);
 export type ServiceId = z.infer<typeof ServiceIdSchema>;
 
@@ -311,6 +313,8 @@ export type ConfigByService = {
     shelfmark: For<'shelfmark', OptionalKeyServiceConfig>;
     grimmory: For<'grimmory', GrimmoryServiceConfig>;
     suggestarr: For<'suggestarr', KeyedServiceConfig>;
+    wikijs: For<'wikijs', KeyedServiceConfig>;
+    vikunja: For<'vikunja', KeyedServiceConfig>;
 };
 
 /**
@@ -477,7 +481,14 @@ const SERVICES = {
     // Single only: one Grimmory is the book library, and get_library's book rows need one source.
     grimmory: single(GrimmoryServiceSchema),
     // Single only: one SuggestArr files one stack's automated requests into one Seerr.
-    suggestarr: readOnly(KeyedServiceSchema)
+    suggestarr: readOnly(KeyedServiceSchema),
+    // Single only: one wiki is the household's documentation. `api_key` is a
+    // Wiki.js 2 API key or a Wiki.js 3 personal access token; the adapter
+    // tells the two versions apart itself.
+    wikijs: single(KeyedServiceSchema),
+    // Single only: one Vikunja holds one person's tasks, and its API token
+    // belongs to that one account.
+    vikunja: single(KeyedServiceSchema)
 } satisfies Record<ServiceId, { schema: z.ZodType; traits: ServiceTraits }>;
 
 export const serviceTraits = (type: ServiceId): ServiceTraits => SERVICES[type].traits;

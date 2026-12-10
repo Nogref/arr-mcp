@@ -103,12 +103,15 @@ export function guidForText(guid: string, service: string): string {
  * Escaping, not censoring: the words survive verbatim, so the model can still
  * read what the indexer actually said.
  */
-export function fenceText(value: string, source: { service: string; field: string }): string {
+export function fenceText(value: string, source: { service: string; field: string }, opts: { maxLength?: number } = {}): string {
     if (typeof value !== 'string' || value === '') return '';
 
+    // `maxLength` is for a body that is the answer itself (a wiki page, a
+    // task's notes), which a caller pages through rather than loses past 2000.
+    const max = opts.maxLength ?? FENCE_MAX_LENGTH;
     let clean = stripDangerous(value).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e');
-    if (clean.length > FENCE_MAX_LENGTH) {
-        clean = `${cut(clean, FENCE_MAX_LENGTH)}…[truncated]`;
+    if (clean.length > max) {
+        clean = `${cut(clean, max)}…[truncated]`;
     }
 
     return `${OPEN}${source.service}.${source.field}>>${clean}${CLOSE}`;

@@ -1,0 +1,17 @@
+{
+  "data": {
+    "pages": {
+      "tags": [
+        {
+          "tag": "docker"
+        },
+        {
+          "tag": "homelab"
+        },
+        {
+          "tag": "start"
+        }
+      ]
+    }
+  }
+}

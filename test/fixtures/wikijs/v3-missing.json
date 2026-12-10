@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "error": "NotFoundError",
+  "statusCode": 404,
+  "message": "This page does not exist."
+}

@@ -28,6 +28,8 @@ const DISPLAY: Record<ServiceId, string> = {
   shelfmark: 'Shelfmark',
   grimmory: 'Grimmory',
   suggestarr: 'SuggestArr',
+  wikijs: 'Wiki.js',
+  vikunja: 'Vikunja',
 };
 const NAMES = Object.values(DISPLAY);
 

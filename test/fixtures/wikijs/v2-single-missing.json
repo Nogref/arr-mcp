@@ -1,0 +1,35 @@
+{
+  "errors": [
+    {
+      "message": "This page does not exist.",
+      "locations": [
+        {
+          "line": 1,
+          "column": 47
+        }
+      ],
+      "path": [
+        "pages",
+        "singleByPath"
+      ],
+      "extensions": {
+        "code": "INTERNAL_SERVER_ERROR",
+        "exception": {
+          "stack": "PageNotFound 6003: This page does not exist.\n    at singleByPath (/wiki/server/graph/resolvers/page.js:194:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+          "code": 6003,
+          "message": "This page does not exist.",
+          "stacktrace": [
+            "PageNotFound 6003: This page does not exist.",
+            "    at singleByPath (/wiki/server/graph/resolvers/page.js:194:15)",
+            "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+          ]
+        }
+      }
+    }
+  ],
+  "data": {
+    "pages": {
+      "singleByPath": null
+    }
+  }
+}

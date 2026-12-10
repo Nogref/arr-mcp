@@ -1,0 +1,42 @@
+{
+  "data": {
+    "pages": {
+      "list": [
+        {
+          "id": 3,
+          "path": "homelab/backups",
+          "locale": "en",
+          "title": "Backups",
+          "description": "",
+          "tags": [
+            "homelab"
+          ],
+          "updatedAt": "2026-12-10T16:53:02.926Z"
+        },
+        {
+          "id": 2,
+          "path": "homelab/docker",
+          "locale": "en",
+          "title": "Docker setup",
+          "description": "How containers are run",
+          "tags": [
+            "homelab",
+            "docker"
+          ],
+          "updatedAt": "2026-12-10T16:52:30.276Z"
+        },
+        {
+          "id": 1,
+          "path": "home",
+          "locale": "en",
+          "title": "Home",
+          "description": "Start page",
+          "tags": [
+            "start"
+          ],
+          "updatedAt": "2026-12-10T16:52:27.747Z"
+        }
+      ]
+    }
+  }
+}

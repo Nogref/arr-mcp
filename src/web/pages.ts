@@ -24,7 +24,7 @@ type Nav = 'dashboard' | 'services' | 'access' | 'logs' | 'audit' | 'settings';
 /** Where this came from, and where a missing tool or a bug goes. On every
  *  page, including the sign-in one: the person who cannot get in is exactly
  *  the person who needs the issue tracker. */
-const REPO = 'https://github.com/bardesss/arr-mcp';
+const REPO = 'https://github.com/Nogref/arr-mcp';
 
 const NAV: { key: Nav; href: string; label: string }[] = [
     { key: 'dashboard', href: '/ui', label: 'Dashboard' },
@@ -271,6 +271,7 @@ const GROUPS: { label: string; types: readonly string[] }[] = [
     { label: 'Downloads', types: ['sabnzbd', 'nzbget', 'transmission', 'qbittorrent', 'deluge', 'shelfmark'] },
     { label: 'Indexers and profiles', types: ['prowlarr', 'profilarr'] },
     { label: 'Media and requests', types: ['jellyfin', 'emby', 'plex', 'seerr'] },
+    { label: 'Docs and tasks', types: ['wikijs', 'vikunja'] },
     { label: 'Other', types: [] }
 ];
 

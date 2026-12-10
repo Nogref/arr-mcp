@@ -23,7 +23,9 @@ import { GrimmoryAdapter } from './grimmory.ts';
 import { ShelfmarkAdapter } from './shelfmark.ts';
 import { SonarrAdapter } from './sonarr.ts';
 import { TransmissionAdapter } from './transmission.ts';
+import { VikunjaAdapter } from './vikunja.ts';
 import { WhisparrAdapter } from './whisparr.ts';
+import { WikijsAdapter } from './wikijs.ts';
 import type { ServiceAdapter } from './types.ts';
 
 /**
@@ -107,5 +109,9 @@ function buildAdapter(instance: ServiceInstance): ServiceAdapter {
             return new WhisparrAdapter(instance.config);
         case 'suggestarr':
             return new SuggestarrAdapter(instance.config);
+        case 'wikijs':
+            return new WikijsAdapter(instance.config);
+        case 'vikunja':
+            return new VikunjaAdapter(instance.config);
     }
 }

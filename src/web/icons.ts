@@ -96,7 +96,11 @@ export const ICONS: Record<ServiceId, string> = {
     shelfmark: draw('<path d="M12 7c-2-2-5-2.5-9-2.5v14c4 0 7 .5 9 2.5 2-2 5-2.5 9-2.5v-14c-4 0-7 .5-9 2.5Z"/><path d="M12 7v14"/>'),
     // An open book on a shelf: the category is a book library.
     grimmory: draw('<path d="M12 4c-1.5-1.5-3.5-2-6.5-2v11c3 0 5 .5 6.5 2 1.5-1.5 3.5-2 6.5-2V2c-3 0-5 .5-6.5 2Z"/><path d="M12 4v11"/><path d="M3 18.5h18"/><path d="M5 22v-3.5M19 22v-3.5"/>'),
-    suggestarr: draw('<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15v4M17 17h4"/>')
+    suggestarr: draw('<path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15v4M17 17h4"/>'),
+    // A page with a folded corner and lines of text: the category is documentation.
+    wikijs: draw('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/>'),
+    // A checked box beside list lines: the category is tasks.
+    vikunja: draw('<rect x="3" y="4" width="7" height="7" rx="1.5"/><path d="m4.75 7.5 1.5 1.5 2.5-3"/><path d="M13.5 7.5H21M3 15.5h18M3 19.5h12"/>')
 };
 
 /**

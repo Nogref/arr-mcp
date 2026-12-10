@@ -64,7 +64,7 @@ describe('the Unraid Community Applications template', () => {
     });
 
     it('points its raw URLs at files that exist', () => {
-        const raw = [...template.matchAll(/https:\/\/raw\.githubusercontent\.com\/bardesss\/arr-mcp\/main\/(\S+?)</g)].map(
+        const raw = [...template.matchAll(/https:\/\/raw\.githubusercontent\.com\/[^/]+\/arr-mcp\/main\/(\S+?)</g)].map(
             m => m[1]!
         );
         // Both the icon and the template's own self-reference: a 404 here is a

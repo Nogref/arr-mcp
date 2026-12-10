@@ -28,6 +28,16 @@ const STACKS: Record<string, Record<string, unknown>> = {
         prowlarr: svc(9696),
         bazarr: svc(6767),
         seerr: svc(5055, { default_user: 'u' })
+    },
+    // This fork's two: the same eight, plus Wiki.js and Vikunja.
+    docs: {
+        ...small,
+        lidarr: svc(8686),
+        prowlarr: svc(9696),
+        bazarr: svc(6767),
+        seerr: svc(5055, { default_user: 'u' }),
+        wikijs: svc(3000),
+        vikunja: svc(3456)
     }
 };
 

@@ -31,11 +31,11 @@ services:
     password: "…"
 ```
 
-All twenty-three service ids: `radarr`, `sonarr`, `whisparr`, `lidarr`,
+All twenty-five service ids: `radarr`, `sonarr`, `whisparr`, `lidarr`,
 `prowlarr`, `bazarr`, `jellyfin`, `emby`, `seerr`, `sabnzbd`, `nzbget`,
 `transmission`, `qbittorrent`, `deluge`, `plex`, `profilarr`, `cleanuparr`,
 `reclaimerr`, `maintainerr`, `dispatcharr`, `shelfmark`, `grimmory`,
-`suggestarr`. Configure only what you run. Running more than one torrent
+`suggestarr`, `wikijs`, `vikunja`. Configure only what you run. Running more than one torrent
 client at once is supported; their queues merge, each item labelled with the
 client it came from.
 
@@ -607,6 +607,92 @@ hours of use.
 
 Single instance only, because `get_library` needs one book source. Needs
 Grimmory 3.5.0 or newer, the version the adapter was written against.
+
+## Wiki.js
+
+```yaml
+services:
+  wikijs:
+    url: http://192.168.1.20:3000
+    api_key: "eyJhbGciOi…"
+    permissions:
+      safe_write: true       # create and edit pages (Wiki.js keeps every version)
+      destructive: false     # delete pages
+```
+
+Wiki.js 2.x and 3.x are both supported, behind the same block: arr-mcp asks the
+server which one it is when it connects, so moving from 2 to 3 needs a new
+credential and nothing else. Single instance only.
+
+**On Wiki.js 2**, `api_key` is an API key. Under Administration → API Access,
+turn the API on, then create a key with **Full Access** (a key limited to a
+group works for whatever that group may do, but cannot read the wiki's version
+or its search settings). 2.x answers a wrong or missing key as a guest rather
+than refusing it, so the connection test asks for the key's own profile, which
+a guest does not have. Every edit sends every field of the page back, because a
+partial update on 2.x writes the text and then fails with the page left
+unpublished. Search uses the wiki's own engine; the built-in *basic* engine
+matches titles and descriptions only, and `search_wiki` says so. Switch to the
+PostgreSQL engine under Administration → Search Engine to search page text.
+
+**On Wiki.js 3**, `api_key` is a **personal access token**, not an API key: a
+3.x API key acts for groups rather than a user, and 3.x refuses to save a page
+without a user to save it as. First turn the API on under Administration → API
+(and leave personal access tokens allowed under Administration →
+Authentication), then, signed in as the user arr-mcp should act as, open your
+profile → Personal Access Tokens and create one with the **`pages:write`**
+scope (`pages:read` is enough for the read tools alone). Pages and versions
+arr-mcp writes carry that user's name. Wiki.js 3 renders Markdown in the
+browser, so a page saved over its API without HTML shows its old text and is not
+searchable by its new text: arr-mcp renders the Markdown with markdown-it, the
+library the 3.x editor uses, and then asks Wiki.js to render the page itself.
+That second step works where the Puppeteer extension is installed; without it,
+Wiki.js-specific Markdown extensions show as plain text until someone opens and
+saves the page in the editor. Text edits are refused on a 3.x page whose editor
+is not Markdown (AsciiDoc, a blog, a drawing).
+
+`search_wiki`, `get_wiki_page`, `save_wiki_page` (`safe_write`) and
+`delete_wiki_page` (`destructive`) are listed only when Wiki.js is configured.
+Deleting on 3.x moves the page to its recycle bin; 2.x has none.
+
+## Vikunja
+
+```yaml
+services:
+  vikunja:
+    url: http://192.168.1.20:3456
+    api_key: "tk_…"
+    permissions:
+      safe_write: true       # create, change, complete and comment on tasks
+      destructive: false     # delete tasks
+```
+
+Vikunja 2.0 and later, through the v1 API every 2.x answers (2.4 added a v2 API
+beside it). `api_key` is an API token from Settings → API Tokens, and it acts as
+the account that made it. Give it these permissions, which are what the tools
+use:
+
+| Group | Permissions |
+| --- | --- |
+| Projects | read all, read one, create |
+| Tasks | read all, read one, create, update, delete |
+| Labels | read all, create |
+| Task Labels | create, delete |
+| Task Comments | read all, create |
+
+Leave out `delete` under Tasks if you will never turn on `destructive`, and the
+`create` entries if you only want reads. Vikunja answers a token that lacks a
+route's permission exactly as it answers a wrong one (a 401 saying the token is
+invalid), so when a write is refused, check the permissions before the token.
+Single instance only.
+
+Vikunja replaces a whole task on update, so arr-mcp reads the task and sends all
+of it back with only the named fields changed, and refuses a confirm if the task
+changed in Vikunja since the preview. Descriptions and comments are read as
+plain text and written as simple HTML. Dates are judged and shown in the
+container's time zone (`TZ`), and a due date given as `YYYY-MM-DD` is noon that
+day there. `get_tasks` (read), `manage_task` (`safe_write`) and `delete_task`
+(`destructive`) are listed only when Vikunja is configured.
 
 ## Several instances of one service
 

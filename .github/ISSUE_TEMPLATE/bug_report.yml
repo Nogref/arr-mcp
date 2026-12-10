@@ -64,6 +64,8 @@ body:
         - label: Shelfmark
         - label: Grimmory
         - label: SuggestArr
+        - label: Wiki.js
+        - label: Vikunja
 
   - type: input
     id: service-versions

@@ -174,7 +174,9 @@ describe('assertVersionSupported against captured evidence', () => {
         shelfmark: (read('test/fixtures/shelfmark/config.json') as { release_version: string }).release_version,
         grimmory: (read('test/fixtures/grimmory/healthcheck.json') as { data: { version: string } }).data.version.replace(/^v/, ''),
         // SuggestArr's API reports no version, so there is nothing captured to check the floor against.
-        suggestarr: '2.11.0'
+        suggestarr: '2.11.0',
+        wikijs: (read('test/fixtures/wikijs/v2-version.json') as { data: { system: { info: { currentVersion: string } } } }).data.system.info.currentVersion,
+        vikunja: (read('test/fixtures/vikunja/info.json') as { version: string }).version.replace(/^v/, '')
     };
 
     for (const [service, version] of Object.entries(captured)) {

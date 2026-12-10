@@ -1,7 +1,8 @@
 # Tools
 
-Forty-four of them. The first nineteen read; the last twenty-five write, and are
-off until you turn them on; see [writes](writes.md).
+Fifty-one of them. The first twenty-two read; the last twenty-nine write, and are
+off until you turn them on; see [writes](writes.md). Seven are this fork's, for
+Wiki.js and Vikunja, and are listed only where those services are configured.
 
 | Tool | Answers |
 | --- | --- |
@@ -24,6 +25,9 @@ off until you turn them on; see [writes](writes.md).
 | `get_indexers` | Which indexers are healthy, and what they recently rejected |
 | `get_requests` | What has been requested, and what is still pending |
 | `discover_media` | What exists in this genre, year, or rating band |
+| `search_wiki` | Which Wiki.js pages mention this, or what is under this section of the wiki |
+| `get_wiki_page` | What does this wiki page say, in full |
+| `get_tasks` | What is on my Vikunja list: open, overdue, due this week, in a project, or one task with its comments |
 | `trigger_search` | Go look for this again: the whole thing, one season, or specific episodes; on Lidarr, an artist or some of its albums |
 | `trigger_scan` | Refresh and rescan a library or one item, rename one item, or rescan a Grimmory library or its Bookdrop |
 | `import_download` | Import a download the *arr never took, put a mislabeled Sonarr file on the right episode, rerun NZBGet's post-processing, or approve a Grimmory Bookdrop file |
@@ -49,6 +53,10 @@ off until you turn them on; see [writes](writes.md).
 | `sync_database` | Have Profilarr pull its database from git again |
 | `manage_indexer` | Add a public indexer, change its priority, profile, tags or seeding, or stop grabbing from it |
 | `delete_indexer` | Delete a Prowlarr indexer, and its copy in each app |
+| `save_wiki_page` | Write this down in the wiki: create a page, or change its text, title, tags or published state |
+| `delete_wiki_page` | Delete this wiki page |
+| `manage_task` | Add a task, change one, mark it done or open again, comment on it, or make a project |
+| `delete_task` | Delete this task for good |
 
 ## Which services each tool needs
 
@@ -101,6 +109,13 @@ A write is listed only when one of these is configured, and a read too with `too
 | `delete_indexer` ✎ | Prowlarr |
 | `blocklist_media` ✎ | Radarr, Sonarr, Lidarr, Seerr |
 | `fix_profile` ✎ | Radarr, Sonarr, Whisparr |
+| `search_wiki` | Wiki.js |
+| `get_wiki_page` | Wiki.js |
+| `save_wiki_page` ✎ | Wiki.js |
+| `delete_wiki_page` ✎ | Wiki.js |
+| `get_tasks` | Vikunja |
+| `manage_task` ✎ | Vikunja |
+| `delete_task` ✎ | Vikunja |
 
 What `kind` means, and which services hold it. A `kind` field offers only the kinds a configured service holds.
 
@@ -250,28 +265,32 @@ does have**, so an answer is never mistaken for one where it had been honoured.
 
 Every tool's name, description and schemas sit in the client's context from the
 moment it connects, before anyone has asked anything. One server in front of
-twenty-three services could spend that budget carelessly, so the bill is measured
+twenty-five services could spend that budget carelessly, so the bill is measured
 (`node scripts/measure-tool-surface.ts` prints it per stack) and capped by the
 tests:
 
 | Stack | Tools listed | `tools/list` | Roughly |
 | --- | --- | --- | --- |
-| Nothing configured yet | 44 | 114,198 bytes | 28,500 tokens |
-| Radarr, Sonarr, SABnzbd, Jellyfin | 36 | 83,154 bytes | 20,800 tokens |
-| Those four, plus Lidarr, Prowlarr, Bazarr and Seerr | 42 | 103,240 bytes | 25,800 tokens |
+| Nothing configured yet | 51 | 129,319 bytes | 32,300 tokens |
+| Radarr, Sonarr, SABnzbd, Jellyfin | 36 | 83,634 bytes | 20,900 tokens |
+| Those four, plus Lidarr, Prowlarr, Bazarr and Seerr | 42 | 103,627 bytes | 25,900 tokens |
+| Those eight, plus Wiki.js and Vikunja | 49 | 118,145 bytes | 29,500 tokens |
 
 Four limits hold it there, each one asserted in `test/app.test.ts`:
 
-- **Forty-four tools, and a forty-fifth fails the build.** Accuracy drops
-  measurably past roughly forty, so new capability extends a tool wherever it
-  fits. Raising the ceiling is a decision a pull request argues for rather than
+- **Forty-four media tools, plus this fork's seven for Wiki.js and Vikunja; a
+  fifty-second fails the build.** Accuracy drops measurably past roughly forty,
+  so new capability extends a tool wherever it fits, and the seven are listed
+  only on a stack that runs their service: a media stack still sees at most
+  forty-four. Raising the ceiling is a decision a pull request argues for rather than
   a way to make a test pass; see
   [the tool surface](../CONTRIBUTING.md#the-tool-surface-is-the-public-api).
-- **Every description under 1,000 characters**, and 29,000 for all of them
-  together. A description says what the tool is for, when to pick it over its
+- **Every description under 1,000 characters**, and 31,500 for all of them
+  together (29,000 upstream; the seven add 2,367). A description says what the tool is for, when to pick it over its
   neighbour, and what makes a call go wrong. Field-by-field detail is a
   resource instead, `arr://docs/<tool>`, read only when a client asks for it.
-- **The whole list under 116,000 bytes.** Declaring only the fields every write
+- **The whole list under 130,000 bytes** (116,000 upstream; the seven add about
+  13,300, on a stack that runs them). Declaring only the fields every write
   result carries, and cutting the parameter text that each tool repeated, took
   it from 130,045 bytes to 113,613.
 - **Nothing in it that does not apply to your stack.** The rest of this section

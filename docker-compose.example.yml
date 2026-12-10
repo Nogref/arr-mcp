@@ -1,26 +1,34 @@
 services:
   arr-mcp:
-    image: ghcr.io/bardesss/arr-mcp:latest
+    # This fork, with Wiki.js and Vikunja added. Built for amd64 and arm64 by
+    # .github/workflows/fork-image.yml on every push to main. To build it on
+    # the server instead of pulling, replace the line below with
+    #   build: https://github.com/Nogref/arr-mcp.git#main
+    # and run `docker compose up -d --build`.
+    image: ghcr.io/nogref/arr-mcp:latest
     container_name: arr-mcp
     ports:
       # Loopback on purpose. The first person to load the setup page owns the
-      # instance, and that instance then holds API keys to the whole stack —
+      # instance, and that instance then holds API keys to the whole stack;
       # publishing it on every interface during exactly that window is not a
       # default to ship. Change to `6060:6060` once you have claimed it, or
       # put it behind your reverse proxy.
       - 127.0.0.1:6060:6060
     volumes:
+      # An existing arr-mcp config directory works as it is: Wiki.js and
+      # Vikunja are two more optional services in the same config.yaml.
       - ./config:/config
     environment:
       - PUID=1000
       - PGID=1000
+      # Vikunja due dates are judged and shown in this zone ("today", "overdue").
       - TZ=Europe/Amsterdam
     restart: unless-stopped
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://localhost:6060/healthz']
 
 # Nothing to read out of the log. Start it, open http://<host>:6060, and choose
-# a username and password on the setup page — then add your services from the
+# a username and password on the setup page; then add your services from the
 # Configuration page. Saving applies immediately; no restart.
 #
 # Claim it before exposing the port: until you do, whoever loads that page

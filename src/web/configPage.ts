@@ -667,7 +667,7 @@ function addDialog(
                 label: 'API key',
                 secret: true,
                 only: keyed,
-                note: "From the service's Settings → General page. Shelfmark sets its keys in the environment, and needs none until authentication is on."
+                note: "From the service's Settings → General page. Shelfmark sets its keys in the environment, and needs none until authentication is on. Wiki.js 2 takes a full-access API key, Wiki.js 3 a personal access token with pages:write, and Vikunja an API token from Settings → API Tokens."
             })}
             ${offerable.length === keyed.length
                 ? raw('')
