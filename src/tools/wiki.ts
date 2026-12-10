@@ -249,14 +249,17 @@ const SaveWikiPageInput = z.object({
         .describe('Targeted changes, applied in order before `append`.'),
     description: z.string().max(255).optional().describe('The short description under the title.'),
     tags: z.array(z.string().min(1).max(255)).max(50).optional().describe("The page's tags, replacing the set; [] clears them."),
-    published: z.boolean().optional().describe('false keeps it as a draft, hidden from readers.')
+    published: z.boolean().optional().describe('false keeps it as a draft, hidden from readers.'),
+    new_path: z.string().min(1).max(255).optional().describe('Move the page to this path; its id stays the same.'),
+    new_locale: z.string().min(2).max(10).optional().describe('With a move: the locale to move it to.'),
+    update_links: z.boolean().default(true).describe('Wiki.js 3, with a move: rewrite links to it on other pages.')
 });
 
 type SaveArgs = z.infer<typeof SaveWikiPageInput>;
 
 type SaveBound =
     | { mode: 'create'; path: string; locale?: string; title: string; content: string; description?: string; tags?: string[]; published?: boolean }
-    | { mode: 'update'; id: string; patch: WikiPagePatch; baseUpdatedAt?: string };
+    | { mode: 'update'; id: string; patch: WikiPagePatch; move?: { path: string; locale?: string; updateLinks: boolean }; baseUpdatedAt?: string };
 
 /** The page as it stands, or undefined when `path` names none yet. */
 async function findPage(wiki: WikijsAdapter, args: SaveArgs): Promise<WikiPage | undefined> {
@@ -305,6 +308,7 @@ export async function planSave(wiki: WikijsAdapter, args: SaveArgs): Promise<Wri
     if (page === undefined) {
         const path = normalizePath(args.path ?? '');
         if (args.edits !== undefined) throw new Error(`There is no page at ${path} for \`edits\` to change. To create it, send \`title\` and \`content\`.`);
+        if (args.new_path !== undefined) throw new Error(`There is no page at ${path} to move. To create one, give the path you want as \`path\`.`);
         const content = args.content ?? args.append;
         if (args.title === undefined || content === undefined) {
             throw new Error(`There is no page at ${path}. To create it, send \`title\` and \`content\`; to change an existing page, check the path with search_wiki.`);
@@ -358,16 +362,41 @@ export async function planSave(wiki: WikijsAdapter, args: SaveArgs): Promise<Wri
         if (generation === 3) effects.push('arr-mcp renders the new Markdown for the page, then asks Wiki.js to render it again where it can.');
     }
 
-    const noop = Object.keys(patch).length === 0;
-    if (!noop) effects.push("Wiki.js keeps the version before this in the page's history, where it can be restored.");
+    let move: { path: string; locale?: string; updateLinks: boolean } | undefined;
+    if (args.new_path !== undefined || args.new_locale !== undefined) {
+        const to = normalizePath(args.new_path ?? page.path);
+        const locale = args.new_locale ?? page.locale;
+        if (to !== page.path || locale !== page.locale) {
+            const taken = await wiki.getPage({ path: to, locale }).then(
+                found => found,
+                (err: unknown) => {
+                    if (err instanceof ServiceError && err.kind === 'NotFound') return undefined;
+                    throw err;
+                }
+            );
+            if (taken !== undefined && taken.id !== page.id) throw new Error(`A page already exists at ${where(taken)}: "${taken.title}" (id ${taken.id}). Pick another path.`);
+            move = { path: to, ...(args.new_locale === undefined ? {} : { locale: args.new_locale }), updateLinks: args.update_links };
+            effects.push(
+                `Moves it from ${where(page)} to ${where({ path: to, locale })}; its id stays ${page.id}.`,
+                generation === 3
+                    ? args.update_links
+                        ? 'Links to it on other pages are rewritten to the new path, each as a new version of that page.'
+                        : 'Links to it on other pages are left pointing at the old path.'
+                    : 'Wiki.js 2 does not rewrite links to it: other pages keep pointing at the old path.'
+            );
+        }
+    }
+
+    const noop = Object.keys(patch).length === 0 && move === undefined;
+    if (Object.keys(patch).length > 0) effects.push("Wiki.js keeps the version before this in the page's history, where it can be restored.");
     return {
         target: `wikijs:${page.id}`,
         summary: noop
             ? `"${fence(page.title, 'title')}" (${where(page)}) already reads as asked.`
-            : `Update the wiki page "${fence(page.title, 'title')}" (${where(page)}): ${Object.keys(patch).join(', ')}.`,
+            : `Update the wiki page "${fence(page.title, 'title')}" (${where(page)}): ${[...Object.keys(patch), ...(move === undefined ? [] : ['path'])].join(', ')}.`,
         effects,
         ...(noop ? { noop: true } : {}),
-        args: { mode: 'update', id: page.id, patch, ...(page.updatedAt === undefined ? {} : { baseUpdatedAt: page.updatedAt }) }
+        args: { mode: 'update', id: page.id, patch, ...(move === undefined ? {} : { move }), ...(page.updatedAt === undefined ? {} : { baseUpdatedAt: page.updatedAt }) }
     };
 }
 
@@ -376,7 +405,7 @@ export function registerSaveWikiPage(server: McpServer, context: WriteContext, a
         name: 'save_wiki_page',
         title: 'Write a wiki page',
         description:
-            'Creates a Wiki.js page, or changes one: its text (`content` replaces it, `append` adds to the end, `edits` swaps exact passages), title, description, tags or published state. A `path` with no page creates one from `title` and `content`. Only what is named changes. Wiki.js keeps the previous version in the page history. Previews first, with the lines that change; confirm to save. Field reference: arr://docs/save_wiki_page.',
+            'Creates a Wiki.js page, or changes one: its text (`content` replaces it, `append` adds to the end, `edits` swaps exact passages), title, description, tags or published state, or moves it with `new_path`. A `path` with no page creates one from `title` and `content`. Only what is named changes. Wiki.js keeps the previous version in the page history. Previews first, with the lines that change; confirm to save. Field reference: arr://docs/save_wiki_page.',
         inputSchema: SaveWikiPageInput,
         service: 'wikijs',
         operation: 'save_wiki_page',
@@ -393,7 +422,14 @@ export function registerSaveWikiPage(server: McpServer, context: WriteContext, a
                 const { mode: _m, ...input } = bound;
                 return wiki.createPage(input);
             }
-            return wiki.updatePage(bound.id, bound.patch);
+            // The text first, then the move, so an edit never lands on a page already gone from its old path.
+            const result = Object.keys(bound.patch).length === 0 ? { id: bound.id, notes: [] as string[] } : await wiki.updatePage(bound.id, bound.patch);
+            if (bound.move === undefined) return result;
+            const moved = await wiki.movePage(bound.id, bound.move.path, {
+                ...(bound.move.locale === undefined ? {} : { locale: bound.move.locale }),
+                updateLinks: bound.move.updateLinks
+            });
+            return { ...result, notes: [...result.notes, ...moved.notes] };
         },
 
         applied(outcome, plan) {

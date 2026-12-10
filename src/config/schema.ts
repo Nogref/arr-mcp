@@ -105,6 +105,20 @@ type GrimmoryServiceConfig = z.infer<typeof GrimmoryServiceSchema>;
 
 
 /**
+ * Wiki.js: an API key on 2.x, a personal access token on 3.x. `admin_api_key`
+ * is 3.x only and optional: a 3.x API key, for the administration routes a
+ * personal access token is refused on (users, groups, settings). Only the raw
+ * API tools use it; every page tool acts as the token's user.
+ */
+const WikijsServiceSchema = z.strictObject({
+    ...BaseServiceShape,
+    ...ApiKeyShape,
+    admin_api_key: z.string().min(1).optional(),
+    admin_api_key_file: z.string().min(1, 'must name a file').optional()
+});
+type WikijsServiceConfig = z.infer<typeof WikijsServiceSchema>;
+
+/**
  * Goes into the qualified id (`radarr/4k`), which reaches audit rows, log
  * filters and eventually a tool parameter, so a `/` in here would make the id
  * ambiguous, and a space would make it unquotable in half the places it lands.
@@ -313,7 +327,7 @@ export type ConfigByService = {
     shelfmark: For<'shelfmark', OptionalKeyServiceConfig>;
     grimmory: For<'grimmory', GrimmoryServiceConfig>;
     suggestarr: For<'suggestarr', KeyedServiceConfig>;
-    wikijs: For<'wikijs', KeyedServiceConfig>;
+    wikijs: For<'wikijs', WikijsServiceConfig>;
     vikunja: For<'vikunja', KeyedServiceConfig>;
 };
 
@@ -485,7 +499,7 @@ const SERVICES = {
     // Single only: one wiki is the household's documentation. `api_key` is a
     // Wiki.js 2 API key or a Wiki.js 3 personal access token; the adapter
     // tells the two versions apart itself.
-    wikijs: single(KeyedServiceSchema),
+    wikijs: single(WikijsServiceSchema),
     // Single only: one Vikunja holds one person's tasks, and its API token
     // belongs to that one account.
     vikunja: single(KeyedServiceSchema)
@@ -519,6 +533,10 @@ const ServicesSchema = z
          * admitting `true` here would accept a shape the adapter then quietly
          * ignores. Refused, the same call the rest of this schema makes.
          */
+        const wiki = services.wikijs as { admin_api_key?: string; admin_api_key_file?: string } | undefined;
+        if (wiki?.admin_api_key !== undefined && wiki.admin_api_key_file !== undefined) {
+            ctx.addIssue({ code: 'custom', path: ['wikijs', 'admin_api_key_file'], message: 'cannot be set together with admin_api_key; keep one of them' });
+        }
         if (services.plex?.allow_other_users === true) {
             ctx.addIssue({
                 code: 'custom',

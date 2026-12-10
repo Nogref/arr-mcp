@@ -615,14 +615,20 @@ services:
   wikijs:
     url: http://192.168.1.20:3000
     api_key: "eyJhbGciOi…"
+    admin_api_key: "eyJhbGciOi…"   # optional, Wiki.js 3 only
     permissions:
-      safe_write: true       # create and edit pages (Wiki.js keeps every version)
-      destructive: false     # delete pages
+      safe_write: true       # create, edit and move pages (Wiki.js keeps every version)
+      destructive: false     # delete pages, and every call through wiki_api_write
 ```
 
 Wiki.js 2.x and 3.x are both supported, behind the same block: arr-mcp asks the
 server which one it is when it connects, so moving from 2 to 3 needs a new
 credential and nothing else. Single instance only.
+
+`requarks/wiki:latest`, on Docker Hub and on GHCR, is the same image as `:2`:
+Wiki.js 3 is only under `ghcr.io/requarks/wiki:3`, and needs PostgreSQL 17 or
+later. It cannot be installed over a 2.x database; it starts on its own and
+can import a 2.x wiki from Administration.
 
 **On Wiki.js 2**, `api_key` is an API key. Under Administration → API Access,
 turn the API on, then create a key with **Full Access** (a key limited to a
@@ -634,26 +640,52 @@ partial update on 2.x writes the text and then fails with the page left
 unpublished. Search uses the wiki's own engine; the built-in *basic* engine
 matches titles and descriptions only, and `search_wiki` says so. Switch to the
 PostgreSQL engine under Administration → Search Engine to search page text.
+`admin_api_key` is not used on 2.x, where one full-access key reaches the whole
+API.
 
 **On Wiki.js 3**, `api_key` is a **personal access token**, not an API key: a
 3.x API key acts for groups rather than a user, and 3.x refuses to save a page
 without a user to save it as. First turn the API on under Administration → API
 (and leave personal access tokens allowed under Administration →
 Authentication), then, signed in as the user arr-mcp should act as, open your
-profile → Personal Access Tokens and create one with the **`pages:write`**
-scope (`pages:read` is enough for the read tools alone). Pages and versions
-arr-mcp writes carry that user's name. Wiki.js 3 renders Markdown in the
-browser, so a page saved over its API without HTML shows its old text and is not
-searchable by its new text: arr-mcp renders the Markdown with markdown-it, the
-library the 3.x editor uses, and then asks Wiki.js to render the page itself.
-That second step works where the Puppeteer extension is installed; without it,
-Wiki.js-specific Markdown extensions show as plain text until someone opens and
-saves the page in the editor. Text edits are refused on a 3.x page whose editor
-is not Markdown (AsciiDoc, a blog, a drawing).
+profile → Personal Access Tokens and create one. Its scopes decide what it
+reaches; a write scope includes the read one:
 
-`search_wiki`, `get_wiki_page`, `save_wiki_page` (`safe_write`) and
-`delete_wiki_page` (`destructive`) are listed only when Wiki.js is configured.
-Deleting on 3.x moves the page to its recycle bin; 2.x has none.
+| Scope | Needed for |
+| --- | --- |
+| `pages:write` | every page tool (`pages:read` alone for reading) |
+| `assets:write` | uploads, and the assets and folders through `wiki_api` |
+| `comments:write`, `glossary:write`, `navigation:write`, `approvals:write`, `profile:write` | those parts of the API through `wiki_api` and `wiki_api_write` |
+
+Pages and versions arr-mcp writes carry that user's name. Wiki.js 3 renders
+Markdown in the browser, so a page saved over its API without HTML shows its
+old text and is not searchable by its new text: arr-mcp renders the Markdown
+with markdown-it, the library the 3.x editor uses, and then asks Wiki.js to
+render the page itself. That second step works where the Puppeteer extension is
+installed; without it, Wiki.js-specific Markdown extensions show as plain text
+until someone opens and saves the page in the editor. Text edits are refused on
+a 3.x page whose editor is not Markdown (AsciiDoc, a blog, a drawing).
+
+**The admin API key** (`admin_api_key`, optional, 3.x only) is for the
+administration routes, which refuse every personal access token whatever its
+scopes: users, groups, authentication, sites, mail, storage, the scheduler and
+system settings. Create it under Administration → API for a group holding the
+permissions you want arr-mcp to have (Administrators for all of them). Only
+`wiki_api` and `wiki_api_write` use it, and only after the token is refused, so
+page writes always carry the token's user. It can be set on the Configuration
+page or read from a file (`admin_api_key_file`) or an environment variable
+(`admin_api_key: ${NAME}`), like `api_key`. A blank field keeps it, the
+*Remove the admin API key* box drops it, and changing the URL to another host
+drops it too.
+
+**The tools.** `search_wiki`, `get_wiki_page` and `wiki_api` read;
+`save_wiki_page` (`safe_write`) creates, edits and moves pages; and
+`delete_wiki_page` and `wiki_api_write` need `destructive`. `wiki_api` searches
+the wiki's own API reference (3.x's OpenAPI document, 2.x's GraphQL schema) and
+calls any read route; `wiki_api_write` sends any write, including file uploads,
+after a preview of the endpoint and what Wiki.js documents it to do. All of
+them are listed only when Wiki.js is configured. Deleting on 3.x moves the page
+to its recycle bin; 2.x has none.
 
 ## Vikunja
 

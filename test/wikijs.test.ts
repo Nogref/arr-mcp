@@ -301,20 +301,20 @@ describe('the wiki tools', () => {
 
     it('previews a new page at a path where none exists', async () => {
         const wiki = v3({ [`GET /_api/sites/${SITE}/pages/${pathHash('notes/new')}`]: { status: 404, body: fixture('v3-missing') } });
-        const plan = await planSave(wiki, { path: 'notes/new', title: 'New', content: '# New' });
+        const plan = await planSave(wiki, { update_links: true, path: 'notes/new', title: 'New', content: '# New' });
         expect(plan.args).toMatchObject({ mode: 'create', path: 'notes/new', title: 'New' });
         expect(plan.effects.join(' ')).toMatch(/renders it/);
-        await expect(planSave(wiki, { path: 'notes/new', content: 'x' })).rejects.toThrow(/send `title` and `content`/);
+        await expect(planSave(wiki, { update_links: true, path: 'notes/new', content: 'x' })).rejects.toThrow(/send `title` and `content`/);
     });
 
     it('previews an edit as the fields and lines it changes, and a no-op as one', async () => {
         const page = fixture<{ id: string; content: string }>('v3-page');
         const wiki = v3({ [`GET /_api/sites/${SITE}/pages/${page.id}`]: { body: page } });
-        const plan = await planSave(wiki, { id: page.id, edits: [{ find: 'Jellyfin', replace: 'Jellyfin and Plex' }], tags: ['homelab'] });
+        const plan = await planSave(wiki, { update_links: true, id: page.id, edits: [{ find: 'Jellyfin', replace: 'Jellyfin and Plex' }], tags: ['homelab'] });
         expect(plan.args).toMatchObject({ mode: 'update', id: page.id, patch: { tags: ['homelab'] } });
         expect((plan.args as { patch: { content: string } }).patch.content).toContain('Jellyfin and Plex');
         expect(plan.effects.join('\n')).toMatch(/Tags: homelab, docker → homelab/);
-        const same = await planSave(wiki, { id: page.id, title: 'Docker setup' });
+        const same = await planSave(wiki, { update_links: true, id: page.id, title: 'Docker setup' });
         expect(same.noop).toBe(true);
     });
 

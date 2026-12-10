@@ -1,7 +1,7 @@
 # Tools
 
-Fifty-one of them. The first twenty-two read; the last twenty-nine write, and are
-off until you turn them on; see [writes](writes.md). Seven are this fork's, for
+Fifty-three of them. The first twenty-three read; the last thirty write, and are
+off until you turn them on; see [writes](writes.md). Nine are this fork's, for
 Wiki.js and Vikunja, and are listed only where those services are configured.
 
 | Tool | Answers |
@@ -27,6 +27,7 @@ Wiki.js and Vikunja, and are listed only where those services are configured.
 | `discover_media` | What exists in this genre, year, or rating band |
 | `search_wiki` | Which Wiki.js pages mention this, or what is under this section of the wiki |
 | `get_wiki_page` | What does this wiki page say, in full |
+| `wiki_api` | Anything else Wiki.js can tell: users, groups, assets, comments, navigation, page history, settings; and which endpoint does a thing |
 | `get_tasks` | What is on my Vikunja list: open, overdue, due this week, in a project, or one task with its comments |
 | `trigger_search` | Go look for this again: the whole thing, one season, or specific episodes; on Lidarr, an artist or some of its albums |
 | `trigger_scan` | Refresh and rescan a library or one item, rename one item, or rescan a Grimmory library or its Bookdrop |
@@ -53,8 +54,9 @@ Wiki.js and Vikunja, and are listed only where those services are configured.
 | `sync_database` | Have Profilarr pull its database from git again |
 | `manage_indexer` | Add a public indexer, change its priority, profile, tags or seeding, or stop grabbing from it |
 | `delete_indexer` | Delete a Prowlarr indexer, and its copy in each app |
-| `save_wiki_page` | Write this down in the wiki: create a page, or change its text, title, tags or published state |
+| `save_wiki_page` | Write this down in the wiki: create a page, change its text, title, tags or published state, or move it |
 | `delete_wiki_page` | Delete this wiki page |
+| `wiki_api_write` | Anything else Wiki.js can do: upload a file, restore a version, manage users, groups, comments, navigation, settings |
 | `manage_task` | Add a task, change one, mark it done or open again, comment on it, or make a project |
 | `delete_task` | Delete this task for good |
 
@@ -113,6 +115,8 @@ A write is listed only when one of these is configured, and a read too with `too
 | `get_wiki_page` | Wiki.js |
 | `save_wiki_page` ✎ | Wiki.js |
 | `delete_wiki_page` ✎ | Wiki.js |
+| `wiki_api` | Wiki.js |
+| `wiki_api_write` ✎ | Wiki.js |
 | `get_tasks` | Vikunja |
 | `manage_task` ✎ | Vikunja |
 | `delete_task` ✎ | Vikunja |
@@ -271,26 +275,26 @@ tests:
 
 | Stack | Tools listed | `tools/list` | Roughly |
 | --- | --- | --- | --- |
-| Nothing configured yet | 51 | 129,319 bytes | 32,300 tokens |
+| Nothing configured yet | 53 | 134,823 bytes | 33,700 tokens |
 | Radarr, Sonarr, SABnzbd, Jellyfin | 36 | 83,634 bytes | 20,900 tokens |
 | Those four, plus Lidarr, Prowlarr, Bazarr and Seerr | 42 | 103,627 bytes | 25,900 tokens |
-| Those eight, plus Wiki.js and Vikunja | 49 | 118,145 bytes | 29,500 tokens |
+| Those eight, plus Wiki.js and Vikunja | 51 | 123,649 bytes | 30,900 tokens |
 
 Four limits hold it there, each one asserted in `test/app.test.ts`:
 
-- **Forty-four media tools, plus this fork's seven for Wiki.js and Vikunja; a
-  fifty-second fails the build.** Accuracy drops measurably past roughly forty,
-  so new capability extends a tool wherever it fits, and the seven are listed
+- **Forty-four media tools, plus this fork's nine for Wiki.js and Vikunja; a
+  fifty-fourth fails the build.** Accuracy drops measurably past roughly forty,
+  so new capability extends a tool wherever it fits, and the nine are listed
   only on a stack that runs their service: a media stack still sees at most
   forty-four. Raising the ceiling is a decision a pull request argues for rather than
   a way to make a test pass; see
   [the tool surface](../CONTRIBUTING.md#the-tool-surface-is-the-public-api).
-- **Every description under 1,000 characters**, and 31,500 for all of them
-  together (29,000 upstream; the seven add 2,367). A description says what the tool is for, when to pick it over its
+- **Every description under 1,000 characters**, and 32,500 for all of them
+  together (29,000 upstream; the nine add 3,424). A description says what the tool is for, when to pick it over its
   neighbour, and what makes a call go wrong. Field-by-field detail is a
   resource instead, `arr://docs/<tool>`, read only when a client asks for it.
-- **The whole list under 130,000 bytes** (116,000 upstream; the seven add about
-  13,300, on a stack that runs them). Declaring only the fields every write
+- **The whole list under 135,000 bytes** (116,000 upstream; the nine add about
+  20,000, on a stack that runs them). Declaring only the fields every write
   result carries, and cutting the parameter text that each tool repeated, took
   it from 130,045 bytes to 113,613.
 - **Nothing in it that does not apply to your stack.** The rest of this section

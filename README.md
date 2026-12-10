@@ -21,18 +21,20 @@
 ## This fork: Wiki.js and Vikunja
 
 A fork of [bardesss/arr-mcp](https://github.com/bardesss/arr-mcp) that adds two
-services beyond the media stack, with seven tools that are listed only when the
+services beyond the media stack, with nine tools that are listed only when the
 service is configured, so a media-only setup sees exactly what upstream shows.
 
 | Service | Tools | Credential |
 | --- | --- | --- |
-| **Wiki.js** 2.5+ and 3.x, told apart automatically | `search_wiki`, `get_wiki_page`, `save_wiki_page`, `delete_wiki_page` | 2.x: an API key with full access (Administration → API Access). 3.x: a personal access token with `pages:write`, with the API turned on |
+| **Wiki.js** 2.5+ and 3.x, told apart automatically | `search_wiki`, `get_wiki_page`, `save_wiki_page` (create, edit, move), `delete_wiki_page`, and `wiki_api` / `wiki_api_write` for the rest of its API: uploads, history, users, groups, comments, navigation, settings | 2.x: an API key with full access (Administration → API Access). 3.x: a personal access token (`pages:write`, plus the other write scopes for the whole API) with the API turned on, and optionally an admin API key for the admin routes a token cannot reach |
 | **Vikunja** 2.0+ | `get_tasks`, `manage_task`, `delete_task` | An API token from Settings → API Tokens, with the permissions in [Configuration](docs/configuration.md#vikunja) |
 
 Writes work like every other arr-mcp write: off until `safe_write` (create and
 edit) or `destructive` (delete) is on for that service, and previewed before
 they are confirmed. Setup, and what each version needs, is in
 [Configuration](docs/configuration.md#wikijs).
+
+On a fresh install, use Wiki.js 3 (`ghcr.io/requarks/wiki:3`, with PostgreSQL 17 or later): `requarks/wiki:latest` is still the 2.x image.
 
 **Install.** It is a drop-in replacement for the upstream image: same port, same
 `/config` volume, same `config.yaml`. Point your container at
@@ -227,10 +229,10 @@ poor trade if it arrived as a wall of text. Every tool's name, description and
 schemas sit in your client's context from the moment it connects, so that bill
 is measured and capped rather than left to grow:
 
-- **Forty-four media tools, plus seven for Wiki.js and Vikunja that are listed
+- **Forty-four media tools, plus nine for Wiki.js and Vikunja that are listed
   only when you run them.** Accuracy drops measurably past roughly forty of
   them, so new capability extends a tool wherever it fits.
-- **A description stays under 1,000 characters**, and 31,500 for all of them
+- **A description stays under 1,000 characters**, and 32,500 for all of them
   together (29,000 upstream; the Wiki.js and Vikunja tools add the rest). It says what the tool is for and what makes a call go wrong; the
   field-by-field reference is a resource, read only when a client asks for it.
 - **Your stack decides what is sent.** A write tool for a service you do not
@@ -249,7 +251,7 @@ stack and everything that is trimmed.
 
 | | |
 | --- | --- |
-| **[Tools](docs/tools.md)** | All fifty-one, what each answers, and the fields whose meaning is not obvious |
+| **[Tools](docs/tools.md)** | All fifty-three, what each answers, and the fields whose meaning is not obvious |
 | **[Writes](docs/writes.md)** | Turning them on, the two tiers, and the preview-and-confirm handshake |
 | **[Configuration](docs/configuration.md)** | `config.yaml`, the ten services that take a list, the media server's `default_user`, running two media servers side by side |
 | **[Config UI](docs/config-ui.md)** | The six pages, and what each does that is not obvious |

@@ -414,7 +414,8 @@ describe('the advertised tool surface', () => {
         'trigger_search',
         'trigger_subtitle_search',
         'update_book',
-        'update_media'
+        'update_media',
+        'wiki_api_write'
     ];
 
     /**
@@ -441,7 +442,8 @@ describe('the advertised tool surface', () => {
         'fix_metadata',
         'fix_profile',
         'remove_queue_item',
-        'update_media'
+        'update_media',
+        'wiki_api_write'
     ];
 
     /**
@@ -487,15 +489,17 @@ describe('the advertised tool surface', () => {
             'set_watched',
             'sync_database',
             'trigger_subtitle_search',
-            'update_book'
+            'update_book',
+            'wiki_api',
+            'wiki_api_write'
         ];
         expect(TOOL_NAMES.filter(n => !listed.includes(n)).sort()).toEqual(left);
         expect(listed).toContain('get_subtitles');
-        expect(listed).toHaveLength(TOOL_NAMES.length - 21);
+        expect(listed).toHaveLength(TOOL_NAMES.length - 23);
     });
 
     it('lists the wiki and task tools only with their own service, hide_unusable or not', async () => {
-        const WIKI = ['search_wiki', 'get_wiki_page', 'save_wiki_page', 'delete_wiki_page'];
+        const WIKI = ['search_wiki', 'get_wiki_page', 'save_wiki_page', 'delete_wiki_page', 'wiki_api', 'wiki_api_write'];
         const TASKS = ['get_tasks', 'manage_task', 'delete_task'];
         const svc = (port: number) => ({ url: `http://192.0.2.10:${port}`, api_key: 'k' });
         const names = async (services: Record<string, unknown>) => (await listToolsOf(withServices(services))).map(t => t.name);
@@ -534,9 +538,9 @@ describe('the advertised tool surface', () => {
      * is a decision, not a fix for a failing test.
      */
     const DESCRIPTION_CAP = 1000;
-    // 29,000 upstream. This fork's seven Wiki.js and Vikunja tools add 2,367 characters, and are
+    // 29,000 upstream. This fork's nine Wiki.js and Vikunja tools add 3,424 characters, and are
     // listed only on a stack that runs those services, so a media stack still pays the old figure.
-    const DESCRIPTIONS_TOTAL_CAP = 31_500;
+    const DESCRIPTIONS_TOTAL_CAP = 32_500;
 
     it(`keeps every tool description under ${DESCRIPTION_CAP} characters`, async () => {
         const long = (await listTools())
@@ -556,8 +560,8 @@ describe('the advertised tool surface', () => {
      * the write output schema and the shared parameter text were cut); raising
      * it is a decision, as above.
      */
-    // 116,000 upstream; the seven Wiki.js and Vikunja tools add about 13,300 bytes, on a stack that runs them.
-    const SURFACE_BYTES_CAP = 130_000;
+    // 116,000 upstream; the nine Wiki.js and Vikunja tools add about 20,000 bytes, on a stack that runs them.
+    const SURFACE_BYTES_CAP = 135_000;
 
     it(`keeps the whole tool list under ${SURFACE_BYTES_CAP} bytes`, async () => {
         expect(Buffer.byteLength(JSON.stringify(await listTools()))).toBeLessThanOrEqual(SURFACE_BYTES_CAP);
@@ -1474,9 +1478,9 @@ describe('prompts and resources, beside the tools rather than instead of them', 
         const { result } = (await rpcPayload(res)) as { result: { tools: unknown[] } };
         expect(result.tools).toHaveLength(TOOL_NAMES.length);
         // 44 since 2.0.0 dropped the deprecated aliases. fix_profile is the 44th: the profile checks could only ever say what to change.
-        // This fork adds seven for Wiki.js and Vikunja, each listed only where its service is configured,
+        // This fork adds nine for Wiki.js and Vikunja, each listed only where its service is configured,
         // so a stack runs at most 44 media tools plus the ones for the services it has.
-        expect(TOOL_NAMES.length).toBeLessThanOrEqual(51);
+        expect(TOOL_NAMES.length).toBeLessThanOrEqual(53);
     });
 });
 

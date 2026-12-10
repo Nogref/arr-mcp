@@ -7,6 +7,7 @@ import { fenceText } from '../core/fence.ts';
 import { ServiceHttp } from '../core/http.ts';
 import { logger } from '../core/logger.ts';
 import { diagnoseConnection, type ConnectionDiagnosis, type ServiceAdapter } from './types.ts';
+import { INTROSPECTION, apiPath, findEntry, v2Entries, v2Type, v3Entries, searchEntries, type ApiEntry, type GqlSchema } from './wikijsApi.ts';
 
 /**
  * Wiki.js, 2.x and 3.x, behind one adapter.
@@ -103,7 +104,13 @@ export type WikiRef = { id: string } | { path: string; locale?: string };
 const REMEDY =
     'On Wiki.js 2, turn the API on under Administration → API Access and create a key there with full access. ' +
     'On Wiki.js 3, turn the API on under Administration → API, then create a personal access token from your profile ' +
-    '(Profile → Personal Access Tokens) with the pages:write scope; a 3.x API key cannot save pages.';
+    '(Profile → Personal Access Tokens) with the pages:write scope, and the other write scopes for the rest of the API; ' +
+    'a 3.x API key cannot save pages.';
+
+const ADMIN_REMEDY = 'The admin API key was refused. Create one under Administration → API in Wiki.js 3, for a group holding the permissions the call needs.';
+
+/** What a call through the whole API answered, and which credential it went with. */
+export type ApiAnswer = { request: string; via: 'token' | 'admin key' | 'none'; text: string };
 
 /** The editors whose source is Markdown on 3.x, and so the only ones arr-mcp can render. */
 const MARKDOWN_EDITORS = new Set(['markdown', 'visual']);
@@ -222,6 +229,8 @@ export class WikijsAdapter implements ServiceAdapter {
      * `/_api/json`, and a wrong token on the site route would read as 2.x.
      */
     readonly #public: ServiceHttp;
+    /** 3.x only, and optional: an API key for the admin routes a personal access token is refused on. */
+    readonly #admin: ServiceHttp | undefined;
     readonly #host: string;
 
     /** Which Wiki.js answers, and on 3.x the site this URL serves. Kept for an hour: neither changes without a restart. */
@@ -269,6 +278,16 @@ export class WikijsAdapter implements ServiceAdapter {
             { errorMessage }
         );
         this.#public = new ServiceHttp(this.id, config, noAuth, fetchImpl, { errorMessage });
+        this.#admin =
+            config.admin_api_key === undefined
+                ? undefined
+                : new ServiceHttp(this.id, config, { ...apiKeyHeader('Authorization', `Bearer ${config.admin_api_key}`), remedy: ADMIN_REMEDY }, fetchImpl, {
+                      errorMessage
+                  });
+    }
+
+    get hasAdminKey(): boolean {
+        return this.#admin !== undefined;
     }
 
     async generation(): Promise<WikiGeneration> {
@@ -431,6 +450,127 @@ export class WikijsAdapter implements ServiceAdapter {
             { id: Number(id) }
         );
         this.#assertSucceeded(data.pages?.delete?.responseResult, 'delete the page');
+    }
+
+    /**
+     * Moves a page to another path, and on 3.x optionally to another locale,
+     * with the links to it rewritten where `updateLinks` asks (3.x only: 2.x
+     * has no such option). The id does not change.
+     */
+    async movePage(id: string, path: string, opts: { locale?: string; updateLinks: boolean }): Promise<{ notes: string[] }> {
+        const { generation, siteId } = await this.#detect();
+        const to = normalizePath(path);
+        if (generation === 3) {
+            const res = await this.#http.put<{ relinked?: { pages?: unknown[]; skipped?: unknown[] } }>(`/_api/sites/${siteId}/pages/${id}/path`, {
+                path: to,
+                ...(opts.locale === undefined ? {} : { locale: opts.locale }),
+                updateLinks: opts.updateLinks
+            });
+            const relinked = res.relinked?.pages?.length ?? 0;
+            const skipped = res.relinked?.skipped?.length ?? 0;
+            return {
+                notes: opts.updateLinks
+                    ? [`Links to it were rewritten on ${relinked} page(s)${skipped === 0 ? '' : `; ${skipped} could not be rewritten and still point at the old path`}.`]
+                    : []
+            };
+        }
+        const current = await this.#v2Raw(Number(id));
+        const data = await this.#gql<{ pages?: { move?: { responseResult?: ResponseResult } } }>(
+            'mutation($id:Int!,$destinationPath:String!,$destinationLocale:String!){ pages { move(id:$id, destinationPath:$destinationPath, destinationLocale:$destinationLocale) { responseResult { succeeded errorCode slug message } } } }',
+            { id: Number(id), destinationPath: to, destinationLocale: opts.locale ?? str(current.locale) }
+        );
+        this.#assertSucceeded(data.pages?.move?.responseResult, 'move the page');
+        return { notes: [] };
+    }
+
+    // --- the whole API ---
+
+    readonly #v3Reference = cached(3_600_000, async () => v3Entries(await this.#public.get('/_api/json')));
+    readonly #v2Schema = cached(3_600_000, async () => (await this.#gql<{ __schema: GqlSchema }>(INTROSPECTION)).__schema);
+
+    /**
+     * The API's own reference, searched: on 3.x its OpenAPI document, on 2.x
+     * its GraphQL schema. `METHOD /path` (3.x) or a type name (2.x) gives that
+     * one entry in full; anything else is words to rank the operations by.
+     */
+    async apiReference(search: string, limit: number): Promise<{ generation: WikiGeneration; exact: string | undefined; lines: string[]; total: number }> {
+        const generation = await this.generation();
+        const one = /^(GET|POST|PUT|PATCH|DELETE)\s+(\S+)$/i.exec(search.trim());
+        if (generation === 3) {
+            const entries = await this.#v3Reference();
+            if (one !== null) {
+                const hit = findEntry(entries, one[1] as string, one[2] as string);
+                if (hit === undefined) throw new ServiceError('NotFound', this.id, `this Wiki.js has no ${one[1]?.toUpperCase()} ${one[2]}`, { remedy: 'Search the reference by words to find the right path.' });
+                return { generation, exact: hit.text, lines: [], total: 1 };
+            }
+            const ranked = searchEntries(entries.map(e => ({ ...e, name: `${e.method} ${e.path}` })), search, limit);
+            return { generation, exact: undefined, lines: ranked.hits.map(e => `${e.method} ${e.path} [${e.access}]: ${e.summary}`), total: ranked.total };
+        }
+        const schema = await this.#v2Schema();
+        const type = v2Type(schema, search.trim());
+        if (type !== undefined) return { generation, exact: type, lines: [], total: 1 };
+        const ranked = searchEntries(v2Entries(schema), search, limit);
+        return { generation, exact: undefined, lines: ranked.hits.map(e => e.text), total: ranked.total };
+    }
+
+    /** The 3.x reference entry a write goes to, for its preview; undefined when the wiki lists none. */
+    async apiEntry(method: string, path: string): Promise<ApiEntry | undefined> {
+        if ((await this.generation()) !== 3) return undefined;
+        try {
+            return findEntry(await this.#v3Reference(), method, path);
+        } catch {
+            return undefined;
+        }
+    }
+
+    /** The path as it will be sent: `{siteId}` filled in, under `/_api`. */
+    async apiPathOf(path: string, params: Readonly<Record<string, string | number | boolean>> = {}): Promise<string> {
+        const { generation, siteId } = await this.#detect();
+        if (generation !== 3) throw new Error('Wiki.js 2 has no REST API: send `graphql` instead.');
+        return apiPath(path, siteId as string, params);
+    }
+
+    /** A 3.x call of any method. The token first; the admin key, when there is one, if the token is refused. */
+    async apiSend(method: string, path: string, body?: { json: unknown } | { bytes: Uint8Array; contentType: string }): Promise<ApiAnswer> {
+        const request = `${method} ${path}`;
+        try {
+            return { request, via: 'token', text: await this.#http.send(method, path, body) };
+        } catch (err) {
+            if (this.#admin === undefined || !(err instanceof ServiceError) || err.kind !== 'AuthFailed') throw err;
+            try {
+                return { request, via: 'admin key', text: await this.#admin.send(method, path, body) };
+            } catch (adminErr) {
+                if (!(adminErr instanceof ServiceError)) throw adminErr;
+                throw new ServiceError(adminErr.kind, this.id, `refused with the token (${err.detail}) and with the admin API key (${adminErr.detail})`, {
+                    remedy: 'The call needs a permission neither credential has: a personal access token scope for page, asset, comment, glossary, navigation and approval routes, or an admin API key whose groups hold the permission for the rest.'
+                });
+            }
+        }
+    }
+
+    /** One 2.x GraphQL document, answered as Wiki.js wrote it, errors included. */
+    async apiGraphql(query: string, variables: Record<string, unknown> = {}): Promise<ApiAnswer> {
+        if ((await this.generation()) !== 2) throw new Error('Wiki.js 3 has no GraphQL API: send `method` and `path` instead.');
+        return { request: 'POST /graphql', via: 'token', text: await this.#http.send('POST', '/graphql', { json: { query, variables } }) };
+    }
+
+    /** A file into the wiki's assets: 3.x takes the bytes under a folder path, 2.x a multipart form under a folder id. */
+    async uploadAsset(file: { name: string; bytes: Uint8Array; contentType: string }, folder?: string): Promise<ApiAnswer> {
+        const { generation, siteId } = await this.#detect();
+        if (generation === 3) {
+            const path = apiPath(`/sites/${siteId}/assets`, siteId as string, {
+                fileName: file.name,
+                ...(folder === undefined || folder === '' ? {} : { folderPath: folder.replace(/^\/+|\/+$/g, '') })
+            });
+            return this.apiSend('POST', path, { bytes: file.bytes, contentType: file.contentType });
+        }
+        if (folder !== undefined && folder !== '' && !/^\d+$/.test(folder)) {
+            throw new Error('On Wiki.js 2, `folder` is an asset folder id (a whole number; 0 is the root). Find ids with wiki_api: { assets { folders(parentFolderId: 0) { id name } } }.');
+        }
+        const form = new FormData();
+        form.append('mediaUpload', JSON.stringify({ folderId: folder === undefined || folder === '' ? 0 : Number(folder) }));
+        form.append('mediaUpload', new Blob([new Uint8Array(file.bytes)], { type: file.contentType }), file.name);
+        return { request: 'POST /u', via: 'token', text: await this.#http.send('POST', '/u', { multipart: form }) };
     }
 
     // --- 3.x ---

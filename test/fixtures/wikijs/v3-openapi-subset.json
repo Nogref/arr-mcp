@@ -1,0 +1,1989 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Wiki.js API",
+  "version": "3.9.0"
+ },
+ "paths": {
+  "/_api/sites/{siteId}/pages/search": {
+   "get": {
+    "summary": "Search pages",
+    "tags": [
+     "Pages"
+    ],
+    "description": "Postgres full-text search over the pages of a site, ranked by relevance. `query` may be left out, in which case the filters alone decide the results \u2014 which is what a search for nothing but tags is.\n\nReadable without a session, for the same reason reading a page is: an anonymous request only matches published pages. Drafts are included only for someone who may write pages. A page marked as not searchable never appears, whoever is asking.\n\nA password-protected page is listed like any other \u2014 its title and description are not what the password covers \u2014 but it can only be matched on those two, never on the text behind the lock, and it comes back with no `highlight` \u2014 for every searcher, including one who could open the page without the password.\n\n`creatorId` and `authorId` narrow the results to the pages of one person \u2014 who wrote a page and who touched it last are two different questions, and a public user profile asks both. They are a filter like any other, so a page marked as not searchable stays out of them too.\n\n`highlight` is an excerpt with the matched terms wrapped in `<b>`, and is the only field carrying markup \u2014 the excerpt is escaped before those are added. It is absent unless term highlighting is enabled in the search settings.\n\n**No fixed permission.** What this returns, and what it acts on, is limited to what the caller is entitled to \u2014 their session, their groups' page rules, or their own account. A request that is entitled to nothing gets an empty answer or a refusal rather than an error about permissions.\n\n**Personal access token scope:** `pages:read`",
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "maxLength": 2048
+      },
+      "in": "query",
+      "name": "query",
+      "required": false,
+      "description": "Free text. Understands quoted phrases, `or` and `-exclusions`."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "maxLength": 2048
+      },
+      "in": "query",
+      "name": "path",
+      "required": false,
+      "description": "Only pages whose path starts with this."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      },
+      "in": "query",
+      "name": "locales",
+      "required": false,
+      "description": "Comma-separated locale codes. Every locale when absent."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "maxLength": 2048
+      },
+      "in": "query",
+      "name": "tags",
+      "required": false,
+      "description": "Comma-separated tags to match against a page's own, as `tagsMatch` says."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "any"
+       ],
+       "default": "all"
+      },
+      "in": "query",
+      "name": "tagsMatch",
+      "required": false,
+      "description": "Whether a page must carry `all` of the tags given (the default) or `any` one of them."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      },
+      "in": "query",
+      "name": "editor",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string",
+       "enum": [
+        "draft",
+        "published",
+        "scheduled"
+       ]
+      },
+      "in": "query",
+      "name": "publishState",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "query",
+      "name": "creatorId",
+      "required": false,
+      "description": "Only pages this user created."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "query",
+      "name": "authorId",
+      "required": false,
+      "description": "Only pages this user edited last."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "enum": [
+        "relevancy",
+        "id",
+        "path",
+        "title",
+        "createdAt",
+        "updatedAt"
+       ],
+       "default": "relevancy"
+      },
+      "in": "query",
+      "name": "orderBy",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "default": "desc"
+      },
+      "in": "query",
+      "name": "orderByDirection",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      },
+      "in": "query",
+      "name": "offset",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 25
+      },
+      "in": "query",
+      "name": "limit",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "siteId",
+      "required": true
+     }
+    ],
+    "x-token-scope": "pages:read",
+    "responses": {
+     "200": {
+      "description": "Matching pages, plus how many there are in total",
+      "content": {
+       "application/json": {
+        "schema": {
+         "description": "Matching pages, plus how many there are in total",
+         "type": "object",
+         "properties": {
+          "results": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "id": {
+              "type": "string",
+              "format": "uuid"
+             },
+             "path": {
+              "type": "string"
+             },
+             "locale": {
+              "type": "string"
+             },
+             "title": {
+              "type": "string"
+             },
+             "description": {
+              "type": [
+               "null",
+               "string"
+              ]
+             },
+             "icon": {
+              "type": [
+               "null",
+               "string"
+              ]
+             },
+             "iconColor": {
+              "type": "string",
+              "description": "The color the icon is drawn in, by Tailwind palette name. Empty for the site's primary color."
+             },
+             "tags": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
+             },
+             "createdAt": {
+              "type": "string",
+              "format": "date-time"
+             },
+             "updatedAt": {
+              "type": "string",
+              "format": "date-time"
+             },
+             "relevancy": {
+              "type": "number"
+             },
+             "highlight": {
+              "type": [
+               "null",
+               "string"
+              ],
+              "description": "Excerpt with matched terms in `<b>`, everything else escaped."
+             }
+            }
+           }
+          },
+          "totalHits": {
+           "type": "integer",
+           "description": "How many pages match, ignoring `limit` and `offset`."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/_api/sites/{siteId}/pages/{pageId}/path": {
+   "put": {
+    "summary": "Move a page to another path",
+    "tags": [
+     "Pages"
+    ],
+    "description": "Also renames it when a title is given, and moves it to another locale when one is given. The tree entry moves with it, any folder the new path needs is created, and the copy on every storage target follows.\n\nMoving between locales needs `manage:pages` at the destination as well as at the source, since page rules are granted per locale.\n\nWith `updateLinks`, every page linking to the old address by path is edited to point at the new one \u2014 its source and its stored render, as a new version with the move as its reason. Each needs `write:pages` of its own; a page the caller may not edit, or whose link could not be found in its source, is left alone and reported under `relinked.skipped`.\n\n**No fixed permission.** What this returns, and what it acts on, is limited to what the caller is entitled to \u2014 their session, their groups' page rules, or their own account. A request that is entitled to nothing gets an empty answer or a refusal rather than an error about permissions.\n\n**Personal access token scope:** `pages:write`",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "path"
+        ],
+        "properties": {
+         "path": {
+          "type": "string",
+          "maxLength": 255,
+          "pattern": "^/?[\\p{L}\\p{M}\\p{N}\\s_/-]*$"
+         },
+         "locale": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "The locale to move it to. Stays in its own when absent."
+         },
+         "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+         },
+         "updateLinks": {
+          "type": "boolean",
+          "default": false,
+          "description": "Rewrite the links of every page pointing at the old address so they point at the new one."
+         }
+        }
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "siteId",
+      "required": true
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "pageId",
+      "required": true
+     }
+    ],
+    "x-token-scope": "pages:write",
+    "responses": {
+     "200": {
+      "description": "Page moved successfully",
+      "content": {
+       "application/json": {
+        "schema": {
+         "description": "Page moved successfully",
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "message": {
+           "type": "string"
+          },
+          "page": {
+           "$ref": "#/components/schemas/def-57"
+          },
+          "relinked": {
+           "type": "object",
+           "description": "Present when `updateLinks` was asked for and the page changed address.",
+           "properties": {
+            "updated": {
+             "type": "integer",
+             "description": "How many linking pages were edited."
+            },
+            "skippedCount": {
+             "type": "integer",
+             "description": "How many linking pages were left as they were, including any the caller may not read."
+            },
+            "skipped": {
+             "type": "array",
+             "description": "The skipped pages the caller may read. `forbidden`: the caller may not edit it. `locked`: it is locked against edits. `notInSource`: the link could not be found in its source. `failed`: the save was refused.",
+             "items": {
+              "type": "object",
+              "properties": {
+               "id": {
+                "type": "string",
+                "format": "uuid"
+               },
+               "locale": {
+                "type": "string"
+               },
+               "path": {
+                "type": "string"
+               },
+               "title": {
+                "type": "string"
+               },
+               "reason": {
+                "type": "string",
+                "enum": [
+                 "forbidden",
+                 "locked",
+                 "notInSource",
+                 "failed"
+                ]
+               }
+              }
+             }
+            },
+            "glossary": {
+             "type": "object",
+             "description": "The glossary terms documented by the page. `updated`: now pointing at its new path. `cleared`: their documentation page was removed, because the page moved to another locale and a term may only be documented in its own.",
+             "properties": {
+              "updated": {
+               "type": "integer"
+              },
+              "cleared": {
+               "type": "integer"
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/_api/users": {
+   "get": {
+    "summary": "List all users",
+    "tags": [
+     "Users"
+    ],
+    "description": "**Required Permissions:** `read:users` or `manage:users` or `manage:system`",
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "maxLength": 255
+      },
+      "in": "query",
+      "name": "filter",
+      "required": false,
+      "description": "Matched against the user name and email, case-insensitively."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "query",
+      "name": "assignableToGroupId",
+      "required": false,
+      "description": "Keep only the users that may be assigned to this group, i.e. omit its current members and any system user. Intended for pickers offering users to assign."
+     },
+     {
+      "schema": {
+       "type": "boolean",
+       "default": false
+      },
+      "in": "query",
+      "name": "excludeSystem",
+      "required": false,
+      "description": "Omit system users (the guest account). Intended for pickers choosing an account to act as, which a system user cannot be."
+     },
+     {
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1
+      },
+      "in": "query",
+      "name": "page",
+      "required": false
+     },
+     {
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 20
+      },
+      "in": "query",
+      "name": "limit",
+      "required": false
+     }
+    ],
+    "x-permissions": [
+     "read:users",
+     "manage:users"
+    ],
+    "responses": {
+     "200": {
+      "description": "List of Users",
+      "content": {
+       "application/json": {
+        "schema": {
+         "description": "List of Users",
+         "type": "object",
+         "properties": {
+          "page": {
+           "type": "integer"
+          },
+          "limit": {
+           "type": "integer"
+          },
+          "total": {
+           "type": "integer"
+          },
+          "users": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/def-90"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/_api/sites/{siteId}/assets": {
+   "post": {
+    "summary": "Upload an asset",
+    "tags": [
+     "Assets"
+    ],
+    "description": "The body is the file itself, not a multipart form \u2014 send the bytes with their `Content-Type`. At most 10 MB. The file name is sanitized, so the stored name in the response may differ from the one sent; the type served back later comes from that name's extension rather than from the request. Images get a thumbnail when the Sharp extension is installed.\n\nA file already at that name in that folder is settled by the site's upload conflict behavior: `overwrite` (the default) replaces it in place and answers with its existing ID, `reject` answers 409, and `new` stores the arrival as the next free `name-1.ext`. So the name and ID in the response are what to link to \u2014 never the ones that were sent. A page or a folder holding the name is answered 409 whichever behavior is set.\n\n**No fixed permission.** What this returns, and what it acts on, is limited to what the caller is entitled to \u2014 their session, their groups' page rules, or their own account. A request that is entitled to nothing gets an empty answer or a refusal rather than an error about permissions.\n\n**Personal access token scope:** `assets:write`",
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 255
+      },
+      "in": "query",
+      "name": "fileName",
+      "required": true
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "query",
+      "name": "folderId",
+      "required": false,
+      "description": "The folder to upload into. Wins over `folderPath`."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "maxLength": 2048
+      },
+      "in": "query",
+      "name": "folderPath",
+      "required": false,
+      "description": "Slash-separated path of the folder to upload into, created if it does not exist. The site root when both this and `folderId` are absent."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "maxLength": 10
+      },
+      "in": "query",
+      "name": "locale",
+      "required": false,
+      "description": "The site's primary locale when absent."
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "siteId",
+      "required": true
+     }
+    ],
+    "x-token-scope": "assets:write",
+    "responses": {
+     "200": {
+      "description": "Asset uploaded successfully",
+      "content": {
+       "application/json": {
+        "schema": {
+         "description": "Asset uploaded successfully",
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "message": {
+           "type": "string"
+          },
+          "asset": {
+           "$ref": "#/components/schemas/def-8"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/_api/sites/{siteId}/pages/{pageId}": {
+   "patch": {
+    "summary": "Update a page",
+    "tags": [
+     "Pages"
+    ],
+    "description": "Accepts any subset of the fields. Sending `render` replaces the stored HTML, its table of contents and its search text; sending `content` without it leaves the previous render in place, which is what a source-only edit means.\n\n**No fixed permission.** What this returns, and what it acts on, is limited to what the caller is entitled to \u2014 their session, their groups' page rules, or their own account. A request that is entitled to nothing gets an empty answer or a refusal rather than an error about permissions.\n\n**Personal access token scope:** `pages:write`",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/def-56"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "siteId",
+      "required": true
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "pageId",
+      "required": true
+     }
+    ],
+    "x-token-scope": "pages:write",
+    "responses": {
+     "200": {
+      "description": "Page updated successfully",
+      "content": {
+       "application/json": {
+        "schema": {
+         "description": "Page updated successfully",
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "message": {
+           "type": "string"
+          },
+          "page": {
+           "$ref": "#/components/schemas/def-57"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a page",
+    "tags": [
+     "Pages"
+    ],
+    "description": "**No fixed permission.** What this returns, and what it acts on, is limited to what the caller is entitled to \u2014 their session, their groups' page rules, or their own account. A request that is entitled to nothing gets an empty answer or a refusal rather than an error about permissions.\n\n**Personal access token scope:** `pages:write`",
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "siteId",
+      "required": true
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "pageId",
+      "required": true
+     }
+    ],
+    "x-token-scope": "pages:write",
+    "responses": {
+     "204": {
+      "description": "Page deleted successfully",
+      "content": {
+       "application/json": {
+        "schema": {
+         "description": "Page deleted successfully"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/_api/sites/{siteId}/pages": {
+   "post": {
+    "summary": "Create a page",
+    "tags": [
+     "Pages"
+    ],
+    "description": "The content is the source and `render` is the HTML the editor produced from it. The render is sanitized against what the author may embed, stripped of editor scaffolding, given heading anchors, and reduced to a table of contents and search text \u2014 so read the response rather than assuming what was sent is what was stored.\n\n**No fixed permission.** What this returns, and what it acts on, is limited to what the caller is entitled to \u2014 their session, their groups' page rules, or their own account. A request that is entitled to nothing gets an empty answer or a refusal rather than an error about permissions.\n\n**Personal access token scope:** `pages:write`",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/def-56"
+         },
+         {
+          "type": "object",
+          "required": [
+           "path",
+           "title",
+           "editor",
+           "content"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "siteId",
+      "required": true
+     }
+    ],
+    "x-token-scope": "pages:write",
+    "responses": {
+     "200": {
+      "description": "Page created successfully",
+      "content": {
+       "application/json": {
+        "schema": {
+         "description": "Page created successfully",
+         "type": "object",
+         "properties": {
+          "ok": {
+           "type": "boolean"
+          },
+          "message": {
+           "type": "string"
+          },
+          "page": {
+           "$ref": "#/components/schemas/def-57"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/_api/sites/{siteId}/pages/{pageId}/history": {
+   "get": {
+    "summary": "Get a page's version history",
+    "tags": [
+     "Pages"
+    ],
+    "description": "Every recorded version of the page, newest first \u2014 the first entry is the page as it stands now.\n\nNeeds `read:history` ON THIS PAGE, granted by a group rule \u2014 the permission that says who may see what a page used to contain. Reading the page itself is required on top, so a page the caller could not open answers 404 and a password-protected one answers only once the session has satisfied `POST \u2026/unlock`.\n\n**No fixed permission.** What this returns, and what it acts on, is limited to what the caller is entitled to \u2014 their session, their groups' page rules, or their own account. A request that is entitled to nothing gets an empty answer or a refusal rather than an error about permissions.\n\n**Personal access token scope:** `pages:read`",
+    "parameters": [
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "siteId",
+      "required": true
+     },
+     {
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "in": "path",
+      "name": "pageId",
+      "required": true
+     }
+    ],
+    "x-token-scope": "pages:read",
+    "responses": {
+     "200": {
+      "description": "Versions of this page, newest first",
+      "content": {
+       "application/json": {
+        "schema": {
+         "description": "Versions of this page, newest first",
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/def-62"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "def-28": {
+    "type": "string",
+    "enum": [
+     "open",
+     "underReview",
+     "planned",
+     "inProgress",
+     "completed",
+     "closed"
+    ],
+    "description": "Where an idea stands. `open` is also what an idea nobody has moved yet is: creating one writes no status.",
+    "title": "FeedbackStatus"
+   },
+   "def-39": {
+    "type": "object",
+    "description": "A group as a picker shows one: its name, and nothing about what it may do.",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "title": "GroupLookup"
+   },
+   "def-5": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 Date Time"
+     },
+     "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 Date Time"
+     },
+     "isStale": {
+      "type": "boolean",
+      "description": "The page has changed since this was written against it, so accepting it wholesale would undo whatever changed in between."
+     },
+     "page": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "format": "uuid"
+       },
+       "path": {
+        "type": "string"
+       },
+       "title": {
+        "type": "string"
+       },
+       "locale": {
+        "type": "string"
+       }
+      }
+     },
+     "author": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": [
+         "null",
+         "string"
+        ],
+        "description": "Null for a guest, who has no account."
+       },
+       "name": {
+        "type": "string"
+       },
+       "email": {
+        "type": "string"
+       },
+       "isGuest": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "title": "PageEditSubmission"
+   },
+   "def-56": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^/?[\\p{L}\\p{M}\\p{N}\\s_/-]*$",
+      "description": "Where the page lives, without a leading slash. Lowercased when stored, with spaces and underscores turned into hyphens."
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 255
+     },
+     "icon": {
+      "type": "string",
+      "maxLength": 255
+     },
+     "iconColor": {
+      "type": "string",
+      "enum": [
+       "",
+       "red",
+       "orange",
+       "amber",
+       "yellow",
+       "lime",
+       "green",
+       "emerald",
+       "teal",
+       "cyan",
+       "sky",
+       "blue",
+       "indigo",
+       "violet",
+       "purple",
+       "fuchsia",
+       "pink",
+       "rose",
+       "slate",
+       "gray"
+      ],
+      "description": "The color the icon is drawn in, by Tailwind palette name. Empty draws it in the site\u2019s primary color."
+     },
+     "alias": {
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^[a-zA-Z0-9-_]*$"
+     },
+     "locale": {
+      "type": "string",
+      "maxLength": 10,
+      "description": "The site's primary locale when absent."
+     },
+     "editor": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Which editor authored the content, e.g. `markdown`. `redirect` is a page with no body at all: it sends its reader elsewhere, is never searchable, and its content is the JSON below rather than a document."
+     },
+     "content": {
+      "type": "string",
+      "description": "The source, in whatever the editor writes. For a `redirect` page, `{ \"kind\": \"page\" | \"url\", \"target\": string, \"showInterstitial\": boolean }` \u2014 a page target is a rooted path within this wiki, a URL target a complete http(s) address."
+     },
+     "render": {
+      "type": "string",
+      "description": "The HTML the editor produced. Sanitized against the author's permissions before it is stored, and the table of contents and search text are derived from the result \u2014 so what comes back may differ from what was sent."
+     },
+     "publishState": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "published",
+       "scheduled"
+      ]
+     },
+     "publishStartDate": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "string",
+        "maxLength": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Empty or null when there is no date."
+     },
+     "publishEndDate": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "string",
+        "maxLength": 0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Empty or null when there is no date."
+     },
+     "isBrowsable": {
+      "type": "boolean"
+     },
+     "isSearchable": {
+      "type": "boolean"
+     },
+     "isTemplate": {
+      "type": "boolean",
+      "description": "Offer the page as a template. Ignored unless the author holds `manage:pages` on the page: the page is saved, and the flag stays as it was (a new page is not a template)."
+     },
+     "relations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "localeRelations": {
+      "type": "array",
+      "description": "This page's counterparts in other locales \u2014 the same page in another language, which is what the locale selector sends a reader to.\n\nThe list states the WHOLE set rather than adding to it: a locale left out has no counterpart, and a page that was in the set and is not listed leaves it. Leave the field out to keep the set as it is.\n\nNaming a page that already belongs to a set joins that set, bringing its other members along. It is refused with a 409 when that set already holds a page for a locale this list speaks for \u2014 including this page's own locale, which is the case of a page that is already another page's translation.\n\nA page the caller may not see \u2014 outside `read:pages` for them, or not live and not theirs to edit \u2014 is answered as no page when named, and when it is already a member of the set and left out of the list, it stays in the set: nobody can mean to remove a page they were never shown.",
+      "items": {
+       "type": "object",
+       "required": [
+        "locale",
+        "path"
+       ],
+       "properties": {
+        "locale": {
+         "type": "string",
+         "maxLength": 10,
+         "description": "The locale this counterpart is written in."
+        },
+        "path": {
+         "type": "string",
+         "maxLength": 255,
+         "description": "Path of the page in that locale, without a leading slash."
+        }
+       }
+      }
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Changing these requires the `write:tags` permission, on the page as it stands and as the tags leave it. Sending the tags the page already carries asks nothing, which is what lets somebody without it save a tagged page.\n\nA tag may only contain letters and numbers (in any script), spaces, hyphens, underscores and dots, with no surrounding whitespace. A tag the page already carries is not checked, so a page tagged before this rule existed can still be saved."
+     },
+     "allowBacklinks": {
+      "type": "boolean"
+     },
+     "allowComments": {
+      "type": "boolean"
+     },
+     "allowContributions": {
+      "type": "boolean"
+     },
+     "allowGlossaryLinks": {
+      "type": "boolean",
+      "description": "Whether glossary terms are linked where they occur in this page\u2019s text. On unless turned off; the site-wide switch is `features.glossaryAutoLink`."
+     },
+     "allowRatings": {
+      "type": "boolean"
+     },
+     "showLastEditedBy": {
+      "type": "boolean"
+     },
+     "showSidebar": {
+      "type": "boolean"
+     },
+     "showTags": {
+      "type": "boolean"
+     },
+     "showToc": {
+      "type": "boolean"
+     },
+     "tocDepth": {
+      "type": "object",
+      "properties": {
+       "min": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 6
+       },
+       "max": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 6
+       }
+      }
+     },
+     "scriptJsLoad": {
+      "type": "string",
+      "description": "Requires the `write:scripts` permission. Ignored without it."
+     },
+     "scriptJsUnload": {
+      "type": "string",
+      "description": "Requires the `write:scripts` permission. Ignored without it."
+     },
+     "scriptCss": {
+      "type": "string",
+      "description": "Requires the `write:styles` permission. Ignored without it."
+     },
+     "reasonForChange": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Why this save is being made, as the editor's reason-for-change prompt collected it. Not stored on the page: it is recorded on the history version this save produces."
+     }
+    },
+    "title": "PageInput"
+   },
+   "def-57": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "path": {
+      "type": "string"
+     },
+     "hash": {
+      "type": "string",
+      "description": "Hash of the path, which is how a page is addressed by URL."
+     },
+     "alias": {
+      "type": [
+       "null",
+       "string"
+      ]
+     },
+     "title": {
+      "type": "string"
+     },
+     "description": {
+      "type": [
+       "null",
+       "string"
+      ]
+     },
+     "icon": {
+      "type": [
+       "null",
+       "string"
+      ]
+     },
+     "iconColor": {
+      "type": "string",
+      "description": "A Tailwind palette name, or empty for the site\u2019s primary color."
+     },
+     "locale": {
+      "type": "string"
+     },
+     "editor": {
+      "type": "string"
+     },
+     "convertibleTo": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The other editors this page could be opened with, which is every editor producing the same content type \u2014 Markdown and Visual are two views of one markdown source. Read-only, and not filtered by what the site has enabled: intersect it with the site's active editors. See `PUT /sites/{siteId}/pages/{pageId}/editor`."
+     },
+     "contentType": {
+      "type": "string"
+     },
+     "publishState": {
+      "type": "string",
+      "enum": [
+       "draft",
+       "published",
+       "scheduled"
+      ]
+     },
+     "publishStartDate": {
+      "type": [
+       "null",
+       "string"
+      ],
+      "format": "date-time"
+     },
+     "publishEndDate": {
+      "type": [
+       "null",
+       "string"
+      ],
+      "format": "date-time"
+     },
+     "isBrowsable": {
+      "type": "boolean"
+     },
+     "isSearchable": {
+      "type": "boolean"
+     },
+     "isLocked": {
+      "type": "boolean",
+      "description": "The page is password protected and this requester has not entered it, so `content`, `render` and `toc` were withheld. Unlock it with `POST \u2026/unlock`."
+     },
+     "isEditLocked": {
+      "type": "boolean",
+      "description": "The page is locked against edits \u2014 unrelated to `isLocked`, which is about its password. While set, saving, converting, moving or deleting the page, and changing its owners or lifecycle rules, answers 423, as does suggesting an edit to it. Set and cleared with `PUT \u2026/edit-lock`, which needs `manage:pages` on the page."
+     },
+     "isTemplate": {
+      "type": "boolean",
+      "description": "The page is a template: listed by `GET \u2026/pages/templates`, and the only kind of page the editor will start a new page from by link. Set with the page save by an author holding `manage:pages` on it. Not part of a version, so restoring one leaves it as it is."
+     },
+     "relations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "localeRelations": {
+      "type": "array",
+      "description": "The same page in other locales, one entry per locale, as far as this requester may see them \u2014 a draft translation is not offered to a reader who could not open it. Empty for a page with no counterparts.",
+      "items": {
+       "$ref": "#/components/schemas/def-60"
+      }
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "toc": {
+      "type": "array",
+      "description": "Nested headings, derived from the stored render. Each carries its own `level` \u2014 the heading tag it came from \u2014 as well as its place in the tree, since which headings a contents list shows is a question about the tag rather than about the nesting.",
+      "items": {
+       "type": "object",
+       "additionalProperties": true
+      }
+     },
+     "render": {
+      "type": "string"
+     },
+     "content": {
+      "type": "string",
+      "description": "Only present when the request asked for it \u2014 except on a page whose editor writes no body (a redirection, a blog\u2019s front page), whose content is the settings that page is made of rather than something to read, and comes back either way."
+     },
+     "allowBacklinks": {
+      "type": "boolean"
+     },
+     "allowComments": {
+      "type": "boolean"
+     },
+     "allowContributions": {
+      "type": "boolean"
+     },
+     "allowGlossaryLinks": {
+      "type": "boolean",
+      "description": "Whether glossary terms are linked where they occur in this page\u2019s text. On unless turned off; the site-wide switch is `features.glossaryAutoLink`."
+     },
+     "allowRatings": {
+      "type": "boolean"
+     },
+     "commentsCount": {
+      "type": "integer",
+      "description": "How many comments this page has, which is what the Talk tab\u2019s badge counts. Always 0 unless the site uses the built-in comments provider. Present when a page is fetched on its own."
+     },
+     "rating": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "$ref": "#/components/schemas/def-58"
+       }
+      ],
+      "description": "How readers have rated the page, on the site\u2019s current scale. Null when ratings are off for the site or for the page. Present when a page is fetched on its own."
+     },
+     "showLastEditedBy": {
+      "type": "boolean"
+     },
+     "showSidebar": {
+      "type": "boolean"
+     },
+     "showTags": {
+      "type": "boolean"
+     },
+     "showToc": {
+      "type": "boolean"
+     },
+     "tocDepth": {
+      "type": "object",
+      "properties": {
+       "min": {
+        "type": "integer"
+       },
+       "max": {
+        "type": "integer"
+       }
+      }
+     },
+     "scriptJsLoad": {
+      "type": "string"
+     },
+     "scriptJsUnload": {
+      "type": "string"
+     },
+     "scriptCss": {
+      "type": "string"
+     },
+     "navigationId": {
+      "type": [
+       "null",
+       "string"
+      ]
+     },
+     "navigationMode": {
+      "type": "string"
+     },
+     "authorId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "authorName": {
+      "type": "string"
+     },
+     "authorHasAvatar": {
+      "type": "boolean"
+     },
+     "editedVia": {
+      "type": [
+       "null",
+       "string"
+      ],
+      "description": "`mcp` when the version that stands was written by an AI assistant through the MCP server, on behalf of `authorName`; null otherwise. The last-edited line marks it while the site payload says `showAiBadge`."
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "blog": {
+      "type": [
+       "null",
+       "object"
+      ],
+      "description": "The blog this page is a post of, or null for a page that is not in one \u2014 a page is a post because of where it sits, so this is worked out per request rather than stored. The NEAREST blog above it, so a blog inside a blog owns its own posts. Present when a page is fetched on its own.",
+      "properties": {
+       "path": {
+        "type": "string",
+        "description": "The blog front page\u2019s path within the site."
+       },
+       "title": {
+        "type": "string"
+       }
+      }
+     },
+     "feedback": {
+      "type": [
+       "null",
+       "object"
+      ],
+      "description": "The feedback board this page is an idea of, and where the idea stands \u2014 or null for a page that is not one. An idea is a page directly in a board\u2019s folder, worked out per request rather than stored. Present when a page is fetched on its own.",
+      "properties": {
+       "board": {
+        "type": "object",
+        "properties": {
+         "path": {
+          "type": "string",
+          "description": "The board front page\u2019s path within the site."
+         },
+         "title": {
+          "type": "string"
+         },
+         "voting": {
+          "type": "boolean"
+         },
+         "acceptsIdeas": {
+          "type": "boolean"
+         },
+         "submitterCategories": {
+          "type": "boolean"
+         },
+         "categories": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "tag": {
+             "type": "string"
+            },
+            "label": {
+             "type": "string"
+            }
+           }
+          }
+         }
+        }
+       },
+       "status": {
+        "$ref": "#/components/schemas/def-28"
+       },
+       "statusUpdatedAt": {
+        "type": [
+         "null",
+         "string"
+        ],
+        "format": "date-time"
+       },
+       "statusUpdatedBy": {
+        "type": [
+         "null",
+         "object"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "name": {
+          "type": "string"
+         }
+        }
+       },
+       "statusCommentId": {
+        "type": [
+         "null",
+         "string"
+        ],
+        "format": "uuid",
+        "description": "The comment posted with the latest status change, while it exists."
+       },
+       "submittedBy": {
+        "type": [
+         "null",
+         "object"
+        ],
+        "description": "Who submitted the idea: the page\u2019s creator. Null when there is nobody to show \u2014 the account is gone, or is a system account. The submission time is the page\u2019s own `createdAt`.",
+        "properties": {
+         "id": {
+          "type": "string",
+          "format": "uuid"
+         },
+         "name": {
+          "type": "string"
+         },
+         "hasAvatar": {
+          "type": "boolean"
+         }
+        }
+       },
+       "canSetStatus": {
+        "type": "boolean",
+        "description": "The requester holds `review:pages` or `manage:pages` on the board."
+       },
+       "canEditOwn": {
+        "type": "boolean",
+        "description": "The requester submitted this idea, it is still open, and they hold `write:feedback` on the board \u2014 so they may edit or withdraw it through the feedback routes."
+       }
+      }
+     },
+     "lifecycleBanner": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "$ref": "#/components/schemas/def-69"
+       }
+      ],
+      "description": "The banner a lifecycle rule put over the article, shown to every reader until somebody marks the page reviewed (`PUT \u2026/reviewed`). Null when there is none."
+     },
+     "lifecycleRules": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/def-68"
+        }
+       }
+      ],
+      "description": "The page\u2019s lifecycle rules. Only for a requester holding `write:pages` on it, who is whoever can change them; null for anybody else. Present when a page is fetched on its own. Not page content: changed with `PUT \u2026/lifecycle-rules`, and no version records them."
+     },
+     "ownership": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "$ref": "#/components/schemas/def-65"
+       }
+      ],
+      "description": "Who the page is owned by. Only for a requester holding `write:pages` on it, who is whoever can change it; null for anybody else. Present when a page is fetched on its own. Not part of the page\u2019s content: it is changed with `PUT \u2026/ownership`, never by a save, and no version records it."
+     },
+     "viewer": {
+      "type": "object",
+      "description": "Where the requester stands on this page: what they may do to it, whether they may suggest an edit, and whether they review it. Present when a page is fetched on its own \u2014 the page view draws its controls from this, rather than asking three further endpoints about a page it already has. Absent from a page returned by a save.",
+      "properties": {
+       "canMarkReviewed": {
+        "type": "boolean",
+        "description": "There is a lifecycle banner, and this requester may take it down by marking the page reviewed: one of its owners, or somebody holding `write:pages` or `manage:pages` on it."
+       },
+       "permissions": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "The page permissions held AT THIS PATH, as this reader\u2019s groups\u2019 rules decide. The same answer `pages/userPermissions` gives for the path."
+       },
+       "canWriteOnSite": {
+        "type": "boolean",
+        "description": "Some rule of the requester\u2019s grants `write:pages` somewhere on this site, in any locale \u2014 not necessarily here. With source access to this page, that is what offering to duplicate it turns on: the copy is saved wherever the requester may write, and the save is checked there."
+       },
+       "canSuggestEdits": {
+        "type": "boolean",
+        "description": "An enabled approval rule covers this page and names a group the requester is in, and the page allows contributions."
+       },
+       "hasOpenSuggestion": {
+        "type": "boolean",
+        "description": "The requester already has a suggestion waiting on this page, which they would carry on with rather than start again. Always false for a guest, whose suggestions are attributed to nobody."
+       },
+       "canReview": {
+        "type": "boolean",
+        "description": "The requester reviews this page. Always false without an account."
+       },
+       "isWatching": {
+        "type": "boolean",
+        "description": "The requester has asked to be told about changes to this page. Always false without an account, since a watch belongs to one."
+       },
+       "rating": {
+        "type": "integer",
+        "description": "The requester\u2019s own rating of this page on the site\u2019s current scale, or 0 for none. Always 0 without an account, since a rating belongs to one."
+       },
+       "unreadNotifications": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "description": "The notification categories the requester has unread entries in about this page, so that opening it can mark them read. Empty without an account."
+       },
+       "pendingSubmissions": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/def-5"
+        },
+        "description": "What is waiting on this page, oldest first. Empty unless `canReview`."
+       }
+      }
+     }
+    },
+    "title": "Page"
+   },
+   "def-58": {
+    "type": "object",
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "thumbs",
+       "stars"
+      ],
+      "description": "The scale. Only ratings given on it are counted."
+     },
+     "count": {
+      "type": "integer",
+      "description": "How many readers have rated the page."
+     },
+     "average": {
+      "type": "number",
+      "description": "Mean rating: 1 to 5 for stars, -1 to 1 for thumbs. 0 when nobody has rated."
+     },
+     "up": {
+      "type": "integer",
+      "description": "Thumbs up. Always 0 under stars."
+     },
+     "down": {
+      "type": "integer",
+      "description": "Thumbs down. Always 0 under stars."
+     }
+    },
+    "title": "PageRatingSummary"
+   },
+   "def-60": {
+    "type": "object",
+    "properties": {
+     "locale": {
+      "type": "string",
+      "description": "The locale this counterpart is written in."
+     },
+     "path": {
+      "type": "string",
+      "description": "Slash-separated path of the page in that locale, without a leading slash and without the locale's URL prefix."
+     },
+     "title": {
+      "type": "string",
+      "description": "Its title, for a surface that lists the set rather than navigating to it."
+     }
+    },
+    "title": "PageLocaleRelation"
+   },
+   "def-62": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "created",
+       "updated",
+       "moved",
+       "deleted",
+       "restored"
+      ],
+      "description": "What happened to the page. `moved` is a change of path or title."
+     },
+     "changedFields": {
+      "type": "array",
+      "description": "Which page fields the change touched, named as the page stores them. Empty for a creation or a deletion, where the whole page is the change.",
+      "items": {
+       "type": "string"
+      }
+     },
+     "reason": {
+      "type": "string",
+      "description": "Why the change was made, in the author's words. Empty when the site does not ask for a reason \u2014 see the `reasonForChange` site feature \u2014 or asked and was not answered."
+     },
+     "via": {
+      "type": [
+       "null",
+       "string"
+      ],
+      "description": "`mcp` for a version an AI assistant wrote through the MCP server, on behalf of its `author`; null for a change made any other way. Always recorded; whether the interface marks it is the `showAiBadge` flag on the site payload."
+     },
+     "versionDate": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 Date Time"
+     },
+     "path": {
+      "type": "string",
+      "description": "Where the page was at the time, which is not necessarily where it is now."
+     },
+     "title": {
+      "type": "string"
+     },
+     "author": {
+      "type": "object",
+      "description": "Who made the change. Null id and empty name once that account is deleted.",
+      "properties": {
+       "id": {
+        "type": [
+         "null",
+         "string"
+        ],
+        "format": "uuid"
+       },
+       "name": {
+        "type": "string"
+       },
+       "email": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "title": "PageHistoryEntry"
+   },
+   "def-65": {
+    "type": "object",
+    "description": "Who a page is owned by. `creator` means the user who created it, and is what a page with no owners is; otherwise one of the two lists names the owners and the other is empty.",
+    "properties": {
+     "mode": {
+      "type": "string",
+      "enum": [
+       "creator",
+       "users",
+       "groups"
+      ]
+     },
+     "users": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/def-96"
+      }
+     },
+     "groups": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/def-39"
+      }
+     }
+    },
+    "title": "PageOwnership"
+   },
+   "def-66": {
+    "type": "object",
+    "required": [
+     "kind"
+    ],
+    "description": "`banner` shows `message` (with `icon`) over the article until the page is marked reviewed. `notify` tells the page\u2019s owners. `move` moves the page to `path`, in which `{pagePathName}` stands for the last segment of its path at the time and `{pagePath}` for the whole of it, rewriting the links to it; a path already taken is skipped. `tags` adds `tags` to the ones it has. `remove` deletes the rule itself once it has fired `after` times (counting the firing that does it), after its other actions; a rule needs at least one action besides it.",
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "banner",
+       "notify",
+       "move",
+       "tags",
+       "remove"
+      ]
+     },
+     "message": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "icon": {
+      "type": "string",
+      "maxLength": 255
+     },
+     "path": {
+      "type": "string",
+      "maxLength": 255
+     },
+     "tags": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+       "type": "string",
+       "maxLength": 255
+      }
+     },
+     "after": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+     }
+    },
+    "title": "LifecycleAction"
+   },
+   "def-68": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "name": {
+      "type": "string"
+     },
+     "trigger": {
+      "type": "string",
+      "enum": [
+       "contentAge",
+       "commentAge",
+       "interval"
+      ]
+     },
+     "triggerDays": {
+      "type": "integer"
+     },
+     "actions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/def-66"
+      }
+     },
+     "authorId": {
+      "type": [
+       "null",
+       "string"
+      ],
+      "format": "uuid",
+      "description": "Who last wrote the rule, and who its actions are carried out as."
+     },
+     "authorName": {
+      "type": [
+       "null",
+       "string"
+      ]
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "lastFiredAt": {
+      "type": [
+       "null",
+       "string"
+      ],
+      "format": "date-time"
+     },
+     "fireCount": {
+      "type": "integer",
+      "description": "How many times the rule has fired, which a `remove` action counts towards."
+     },
+     "lastOutcome": {
+      "type": [
+       "null",
+       "object"
+      ],
+      "description": "How the last firing went.",
+      "properties": {
+       "status": {
+        "type": "string",
+        "enum": [
+         "applied",
+         "skipped",
+         "failed"
+        ]
+       },
+       "message": {
+        "type": "string"
+       },
+       "at": {
+        "type": "string",
+        "format": "date-time"
+       }
+      }
+     }
+    },
+    "title": "LifecycleRule"
+   },
+   "def-69": {
+    "type": "object",
+    "properties": {
+     "message": {
+      "type": "string"
+     },
+     "icon": {
+      "type": "string"
+     },
+     "ruleId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "setAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "title": "LifecycleBanner"
+   },
+   "def-8": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "fileName": {
+      "type": "string"
+     },
+     "fileExt": {
+      "type": "string",
+      "description": "Lowercase, without the dot."
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "document",
+       "image",
+       "other"
+      ]
+     },
+     "mimeType": {
+      "type": "string"
+     },
+     "fileSize": {
+      "type": "integer",
+      "description": "In bytes."
+     },
+     "folderPath": {
+      "type": "string",
+      "description": "Slash-separated, without a leading or trailing slash. Empty at the site root."
+     },
+     "title": {
+      "type": "string"
+     },
+     "hasPreview": {
+      "type": "boolean",
+      "description": "Whether a thumbnail was generated, and `/_thumb/<id>.webp` will serve one."
+     },
+     "width": {
+      "type": "integer",
+      "description": "Images only \u2014 in pixels, as displayed. Absent when the dimensions could not be read, which is the case for anything uploaded while the Sharp extension was missing."
+     },
+     "height": {
+      "type": "integer",
+      "description": "Images only \u2014 in pixels, as displayed."
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "title": "Asset"
+   },
+   "def-90": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+     },
+     "email": {
+      "type": "string",
+      "format": "email"
+     },
+     "hasAvatar": {
+      "type": "boolean"
+     },
+     "isSystem": {
+      "type": "boolean"
+     },
+     "isActive": {
+      "type": "boolean"
+     },
+     "isVerified": {
+      "type": "boolean"
+     },
+     "isProvisioned": {
+      "type": "boolean",
+      "description": "Whether a SCIM client owns this account. Set by the first provisioning write, so an account created here is adopted by a directory that later claims it \u2014 and it is what gates deprovisioning: `DELETE /_scim/v2/Users/:id` answers 404 for an account no directory owns."
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 Date Time"
+     },
+     "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339 Date Time"
+     },
+     "lastLoginAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "RFC 3339 Date Time, or null if the user has never logged in"
+     }
+    },
+    "title": "UserCore"
+   },
+   "def-96": {
+    "type": "object",
+    "description": "A user as a picker shows one: what a page byline or a comment already shows, and nothing about the account behind it.",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "name": {
+      "type": "string"
+     },
+     "handle": {
+      "type": "string",
+      "description": "Without the `@`. An empty string for somebody who has not picked one."
+     },
+     "hasAvatar": {
+      "type": "boolean",
+      "description": "Whether `/_user/{id}/avatar` has a picture to serve."
+     }
+    },
+    "title": "UserLookup"
+   }
+  }
+ }
+}

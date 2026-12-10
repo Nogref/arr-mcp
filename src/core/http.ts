@@ -8,7 +8,13 @@ const CIRCUIT_THRESHOLD = 5;
 const CIRCUIT_COOLDOWN_MS = 60_000;
 
 /** JSON everywhere but qBittorrent, whose WebUI takes form fields. */
-type RequestBody = { readonly json: unknown } | { readonly form: Record<string, string> };
+type RequestBody =
+    | { readonly json: unknown }
+    | { readonly form: Record<string, string> }
+    /** A file as itself: Wiki.js 3's asset upload takes the bytes with their own type. */
+    | { readonly bytes: Uint8Array; readonly contentType: string }
+    /** fetch writes the boundary into the content type itself, so none is set here. */
+    | { readonly multipart: FormData };
 
 /** `text` for qBittorrent's `/api/v2/app/version`, which answers `v5.0.4`;
  *  a bare string that is not valid JSON. */
@@ -106,10 +112,12 @@ const followable = (from: URL, to: URL): boolean =>
         to.hostname === from.hostname &&
         (to.port === '' || to.port === from.port));
 
-const encodeBody = (body: RequestBody): { contentType: string; payload: string } =>
-    'form' in body
-        ? { contentType: 'application/x-www-form-urlencoded', payload: new URLSearchParams(body.form).toString() }
-        : { contentType: 'application/json', payload: JSON.stringify(body.json) };
+const encodeBody = (body: RequestBody): { contentType?: string; payload: string | Uint8Array | FormData } => {
+    if ('form' in body) return { contentType: 'application/x-www-form-urlencoded', payload: new URLSearchParams(body.form).toString() };
+    if ('bytes' in body) return { contentType: body.contentType, payload: body.bytes };
+    if ('multipart' in body) return { payload: body.multipart };
+    return { contentType: 'application/json', payload: JSON.stringify(body.json) };
+};
 
 /**
  * The one implementation of the resilience policy. Every adapter sharing it is
@@ -310,6 +318,19 @@ export class ServiceHttp {
         await this.#request<unknown>('PATCH', path, undefined, false, 'none');
     }
 
+    /**
+     * Any method, any body, the answer as text: for a tool that passes a
+     * service's own API through (Wiki.js's). A GET is retried on a timeout
+     * like every read; nothing else is.
+     */
+    async send(
+        method: string,
+        path: string,
+        body?: { json: unknown } | { bytes: Uint8Array; contentType: string } | { multipart: FormData }
+    ): Promise<string> {
+        return this.#request<string>(method, path, body, method === 'GET', 'text');
+    }
+
     /** A PATCH that carries a JSON body and answers with one: Wiki.js 3's partial page update. Never auto-retried. */
     async patchJson<T>(path: string, body: unknown): Promise<T> {
         return this.#request<T>('PATCH', path, { json: body }, false, 'json');
@@ -402,7 +423,7 @@ export class ServiceHttp {
         const url = new URL(this.#basePath + path, this.#baseUrl);
         const headers = new Headers({ Accept: read === 'text' ? '*/*' : 'application/json' });
         const encoded = body === undefined ? undefined : encodeBody(body);
-        if (encoded !== undefined) headers.set('content-type', encoded.contentType);
+        if (encoded?.contentType !== undefined) headers.set('content-type', encoded.contentType);
         if (this.#closeConnection) headers.set('Connection', 'close');
         for (const [name, value] of Object.entries(extraHeaders ?? {})) headers.set(name, value);
 

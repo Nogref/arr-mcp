@@ -59,6 +59,7 @@ write, and says which permission to enable.
 | `fix_profile` | destructive | `destructive` |
 | `save_wiki_page` | safe | `safe_write` |
 | `delete_wiki_page` | destructive | `destructive` |
+| `wiki_api_write` | destructive | `destructive` |
 | `manage_task` | safe | `safe_write` |
 | `delete_task` | destructive | `destructive` |
 

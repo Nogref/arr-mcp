@@ -85,6 +85,8 @@ export const TOOL_SERVICES: Readonly<Record<string, readonly ServiceId[]>> = {
     get_wiki_page: ['wikijs'],
     save_wiki_page: ['wikijs'],
     delete_wiki_page: ['wikijs'],
+    wiki_api: ['wikijs'],
+    wiki_api_write: ['wikijs'],
     get_tasks: ['vikunja'],
     manage_task: ['vikunja'],
     delete_task: ['vikunja']
@@ -96,7 +98,7 @@ export const TOOL_SERVICES: Readonly<Record<string, readonly ServiceId[]>> = {
  * do with a media stack, so a stack without Wiki.js or Vikunja is not made to
  * carry them in every session's context.
  */
-export const SERVICE_BOUND_READS: ReadonlySet<string> = new Set(['search_wiki', 'get_wiki_page', 'get_tasks']);
+export const SERVICE_BOUND_READS: ReadonlySet<string> = new Set(['search_wiki', 'get_wiki_page', 'wiki_api', 'get_tasks']);
 
 /** The services that hold each kind. A `kind` field lists only the kinds a configured service holds. */
 export const KIND_SERVICES: Readonly<Record<LibraryKind, readonly ServiceId[]>> = {
