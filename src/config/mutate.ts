@@ -237,8 +237,15 @@ function applyAdminKey(base: Entry, next: Record<string, unknown>, fields: Insta
         next['admin_api_key'] = given;
         return;
     }
+    // A new instance has no stored URL to have moved from.
+    const before = (base as { url?: unknown }).url;
     const moved =
-        fields.url !== undefined && fields.url !== '' && URL.canParse(fields.url) && new URL(fields.url).origin !== new URL((base as { url: string }).url).origin;
+        typeof before === 'string' &&
+        URL.canParse(before) &&
+        fields.url !== undefined &&
+        fields.url !== '' &&
+        URL.canParse(fields.url) &&
+        new URL(fields.url).origin !== new URL(before).origin;
     if (moved && source === undefined) delete next['admin_api_key'];
 }
 

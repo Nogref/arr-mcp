@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { listInstances } from '../src/config/instances.ts';
-import { ConfigEditError, updateInstance } from '../src/config/mutate.ts';
+import { ConfigEditError, addInstance, updateInstance } from '../src/config/mutate.ts';
 import { ConfigSchema, type Config } from '../src/config/schema.ts';
 import { appResource } from '../src/api/resources.ts';
 import { WikijsAdapter, pathHash } from '../src/services/wikijs.ts';
@@ -202,6 +202,12 @@ describe('the admin API key in the config', () => {
         expect(stored(updateInstance(config, 'wikijs', { admin_api_key: 'new' }))).toBe('new');
         expect(stored(updateInstance(config, 'wikijs', { clear_admin_api_key: true }))).toBeUndefined();
         expect(stored(updateInstance(config, 'wikijs', { url: 'http://elsewhere.lan:3000', api_key: 't2' }))).toBeUndefined();
+    });
+
+    it('adds a new Wiki.js, with or without an admin key', () => {
+        const empty = ConfigSchema.parse({ auth: AUTH, services: {} });
+        expect(stored(addInstance(empty, { type: 'wikijs', fields: { url: 'http://10.20.0.101:3040', api_key: 'k' } }))).toBeUndefined();
+        expect(stored(addInstance(empty, { type: 'wikijs', fields: { url: 'http://10.20.0.101:3040', api_key: 'k', admin_api_key: 'a' } }))).toBe('a');
     });
 
     it('refuses an environment reference typed into the form', () => {
